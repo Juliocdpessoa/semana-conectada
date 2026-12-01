@@ -2,6 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+
+test('desktop observations immediately follow Status and precede SAP, matching headers',()=>{
+ const source=read('src/routes/_authenticated/atividades.tsx');
+ const desktop=source.slice(source.indexOf('{/* Desktop */}'),source.indexOf('{/* Mobile */}'));
+ const head=desktop.slice(desktop.indexOf('<thead'),desktop.indexOf('</thead>'));
+ const body=desktop.slice(desktop.indexOf('<tbody'),desktop.indexOf('</tbody>'));
+ const observation=body.indexOf('<ActivityObservationCell');
+ assert.match(head,/Status<\/th>\s*\{isPlanning && <th[^>]*>Observações<\/th>\}\s*\{canViewSap/);
+ assert.ok(observation>body.indexOf('{r.specialty}'));
+ assert.ok(observation>body.indexOf('<StatusPill status={r.status}'));
+ assert.ok(observation<body.indexOf('<SapStatusPill'));
+ assert.match(body,/<\/td>\s*\{isPlanning && <td[^>]*><div[^>]*><ActivityObservationCell value=\{r.observation\}\/><\/div><\/td>\}\s*\{canViewSap/);
+ assert.ok(observation<body.indexOf('{r.reported_by_name'));
+ assert.equal((body.match(/<ActivityObservationCell/g)??[]).length,1);
+});
 test('observation column and mobile preview are restricted to existing planning/admin gate',()=>{
  const source=read('src/routes/_authenticated/atividades.tsx');
  assert.match(source,/const isPlanning = session.roles.includes\("planning"\) \|\| session.roles.includes\("admin"\)/);

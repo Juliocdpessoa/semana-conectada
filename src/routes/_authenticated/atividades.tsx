@@ -3075,6 +3075,7 @@ function WeeklyActivitiesPage() {
                     <th className="px-2 py-2 text-left font-semibold">LIBRA</th>
                     <th className="px-2 py-2 text-left font-semibold">Data</th>
                     <th className="px-2 py-2 text-left font-semibold">Status</th>
+                    {isPlanning && <th className="w-60 min-w-60 max-w-60 px-2 py-2 text-left font-semibold">Observações</th>}
                     {canViewSap && (
                       <>
                         <th className="px-2 py-2 text-left font-semibold">Status SAP</th>
@@ -3087,7 +3088,6 @@ function WeeklyActivitiesPage() {
                         </th>
                       </>
                     )}
-                    {isPlanning && <th className="w-60 min-w-60 max-w-60 px-2 py-2 text-left font-semibold">Observações</th>}
                     <th className="px-2 py-2 text-left font-semibold">Responsável</th>
                     {canUpdateActivities && (
                       <th className="px-2 py-2 text-right font-semibold">Ação</th>
@@ -3133,7 +3133,6 @@ function WeeklyActivitiesPage() {
                           {fmtPlan(r.planning_data, "Localização") ?? "—"}
                         </td>
                       )}
-                      {isPlanning && <td className="w-60 min-w-60 max-w-60 px-2 py-2 align-top"><div className="w-56 min-w-0 max-w-56"><ActivityObservationCell value={r.observation}/></div></td>}
                       <td className="px-2 py-2 align-top text-[11px]">
                         <div className="text-foreground">{r.area}</div>
                         <div className="text-muted-foreground">{r.specialty}</div>
@@ -3210,6 +3209,7 @@ function WeeklyActivitiesPage() {
                           </div>
                         )}
                       </td>
+                      {isPlanning && <td className="w-60 min-w-60 max-w-60 px-2 py-2 align-top"><div className="w-56 min-w-0 max-w-56"><ActivityObservationCell value={r.observation}/></div></td>}
                       {canViewSap && (
                         <>
                           <td className="px-2 py-2 align-top">
