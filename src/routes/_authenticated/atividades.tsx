@@ -1,5 +1,6 @@
 import { buildPlanningPatch, clearSavedPlanningDraft, visiblePlanningValue, confirmedPlanningSnapshot, type PlanningSnapshot } from "@/lib/activity-planning-patch";
 import { ContinuousActivities } from "@/components/continuous-activities";
+import { ActivityObservationCell } from '@/components/activity-observation-cell';
 import type { ContinuousConfig } from "@/lib/continuous-activities";
 import { hasConfinedSpacePbs, readConfinedSpaceFilter, type ConfinedSpaceFilter } from "@/lib/confined-space";
 import { createFileRoute } from "@tanstack/react-router";
@@ -3086,6 +3087,7 @@ function WeeklyActivitiesPage() {
                         </th>
                       </>
                     )}
+                    {isPlanning && <th className="w-60 min-w-60 max-w-60 px-2 py-2 text-left font-semibold">Observações</th>}
                     <th className="px-2 py-2 text-left font-semibold">Responsável</th>
                     {canUpdateActivities && (
                       <th className="px-2 py-2 text-right font-semibold">Ação</th>
@@ -3131,6 +3133,7 @@ function WeeklyActivitiesPage() {
                           {fmtPlan(r.planning_data, "Localização") ?? "—"}
                         </td>
                       )}
+                      {isPlanning && <td className="w-60 min-w-60 max-w-60 px-2 py-2 align-top"><div className="w-56 min-w-0 max-w-56"><ActivityObservationCell value={r.observation}/></div></td>}
                       <td className="px-2 py-2 align-top text-[11px]">
                         <div className="text-foreground">{r.area}</div>
                         <div className="text-muted-foreground">{r.specialty}</div>
@@ -3307,6 +3310,7 @@ function WeeklyActivitiesPage() {
                         Localização: {fmtPlan(r.planning_data, "Localização") ?? "—"}
                       </div>
                     )}
+                    {isPlanning && <div className="mt-2 min-w-0 max-w-full"><span className="text-[10px] text-muted-foreground">Observações</span><ActivityObservationCell value={r.observation}/></div>}
                     <div className="mt-1 text-[10px] text-muted-foreground">
                       PBS: {r.pbs || "—"} · Nº PT: {r.pt_number || "—"} ·{" "}
                       {r.release_type || "Sem liberação"}
