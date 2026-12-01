@@ -2864,11 +2864,6 @@ function WeeklyActivitiesPage() {
 
       {/* Toolbar */}
       <Toolbar className="mb-3">
-        <label className="text-xs">Reprogramada após execução
-          <select aria-label="Filtrar reprogramada após execução" className="input-base mt-1 block" value={reprogrammedAfterExecution} onChange={event=>{setReprogrammedAfterExecution(reprogrammingFilter(event.target.value));setPage(0);}}>
-            <option value="all">Todos</option><option value="yes">Sim</option><option value="no">Não (sem registro)</option>
-          </select>
-        </label>
         <div className="relative min-w-[240px] flex-1">
           <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <input
@@ -3035,6 +3030,19 @@ function WeeklyActivitiesPage() {
           selectedPlural="datas selecionadas"
           optionLabel={(value) => formatDate(value)}
         />
+        <select
+          aria-label="Filtrar reprogramada após execução"
+          className="input-base w-full py-2 text-xs sm:w-auto sm:max-w-[260px]"
+          value={reprogrammedAfterExecution}
+          onChange={(event) => {
+            setReprogrammedAfterExecution(reprogrammingFilter(event.target.value));
+            setPage(0);
+          }}
+        >
+          <option value="all">Reprogramação após execução: todas</option>
+          <option value="yes">Reprogramadas após execução</option>
+          <option value="no">Sem reprogramação após execução</option>
+        </select>
         {activeFilters > 0 && (
           <button onClick={clearFilters} className="btn-ghost py-1.5 text-xs">
             <X className="h-3 w-3" /> Limpar {activeFilters}
