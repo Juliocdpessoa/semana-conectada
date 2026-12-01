@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/lib/password-auth";
 import { z } from "zod";
 import { increasedCapacityOverloads, capacityWarningText, type ActivityCapacity } from "./activity-capacity";
+import {requiredReprogrammingChanges} from './activity-reprogramming';
 
 const updateSchema = z.object({
   activityId: z.string().uuid(),
@@ -316,6 +317,7 @@ const activityPlanningFieldsSchema = z.object({
           .string()
           .regex(/^\d{4}-\d{2}-\d{2}$/)
           .nullable(),
+        reprogrammingReason: z.string().trim().max(2000).optional(),
       }),
     )
     .min(1)
@@ -493,7 +495,12 @@ export const bulkUpdateActivityPlanningFields = createServerFn({ method: "POST" 
     // Check real saved dates (including paste/drag/bulk), not optimistic browser state.
     // Capacity checks must never turn a successful edit into a failed edit.
     const { data: datesBefore, error: datesError } = await supabase
-      .from("activities").select("id,week_id,scheduled_date").in("id", data.rows.map((row) => row.id));
+      .from("activities").select("id,week_id,scheduled_date,status,order_number,operation:planning_data->>Op,description").in("id", data.rows.map((row) => row.id));
+    // Preflight can only ask for confirmation; the DB trigger rechecks the locked OLD row.
+    if (datesError && data.rows.some(row=>row.fields.includes('scheduled_date')))
+      return {ok:false as const,error:'Não foi possível conferir o status das tarefas. Nenhuma data foi alterada.'};
+    const needsReprogramming=requiredReprogrammingChanges(datesBefore??[],data.rows);
+    if(needsReprogramming.length)return {ok:false as const,error:'Justifique a reprogramação das tarefas executadas.',needsReprogramming};
     const requestedDates = new Map(data.rows.map((row) => [row.id, row.scheduledDate]));
     const movedWeeks = [...new Set((datesBefore ?? [])
       .filter((row) => data.rows.some(requested => requested.id === row.id && requested.fields.includes("scheduled_date")) && row.scheduled_date !== requestedDates.get(row.id)).map((row) => row.week_id))];
@@ -508,7 +515,7 @@ export const bulkUpdateActivityPlanningFields = createServerFn({ method: "POST" 
     }
     const payload = data.rows.map((row) => {
       const values = {pbs:row.pbs,pt_number:row.ptNumber,pt_color:row.ptColor,release_type:row.releaseType,libra:row.libra,scheduled_date:row.scheduledDate};
-      return {id:row.id,expected_version:row.expectedVersion,fields:row.fields,expected_values:row.expectedValues,
+      return {id:row.id,expected_version:row.expectedVersion,fields:row.fields,expected_values:row.expectedValues,reprogramming_reason:row.reprogrammingReason??null,
         ...Object.fromEntries(row.fields.map(field => [field,values[field]]))};
     });
     const { data: saved, error } = await (supabase as any).rpc(

@@ -1,6 +1,8 @@
 import { buildPlanningPatch, clearSavedPlanningDraft, visiblePlanningValue, confirmedPlanningSnapshot, type PlanningSnapshot } from "@/lib/activity-planning-patch";
 import { ContinuousActivities } from "@/components/continuous-activities";
 import { ActivityObservationCell } from '@/components/activity-observation-cell';
+import {ReprogrammingHistory,ReprogrammingReasonDialog} from '@/components/activity-reprogramming';
+import {reprogrammingFilter,reprogrammingExport,reprogrammingExcelCell,type ReprogrammingEntry,type ReprogrammingFilter,type ReprogrammingChange} from '@/lib/activity-reprogramming';
 import type { ContinuousConfig } from "@/lib/continuous-activities";
 import { hasConfinedSpacePbs, readConfinedSpaceFilter, type ConfinedSpaceFilter } from "@/lib/confined-space";
 import { createFileRoute } from "@tanstack/react-router";
@@ -76,6 +78,7 @@ type ActivityRow = {
   status: string;
   justification: string | null;
   observation: string | null;
+  reprogramming_history?: ReprogrammingEntry[];
   reported_by_name: string | null;
   reported_by_email: string | null;
   reported_at: string | null;
@@ -152,6 +155,7 @@ type PersistedActivityFilters = {
   dates: string[];
   origins: string[];
   confinedSpace: ConfinedSpaceFilter;
+  reprogrammedAfterExecution: ReprogrammingFilter;
   sapStatuses: SapConfirmationStatus[];
 };
 
@@ -168,6 +172,7 @@ const EMPTY_PERSISTED_ACTIVITY_FILTERS: PersistedActivityFilters = {
   dates: [],
   origins: [],
   confinedSpace: "all",
+  reprogrammedAfterExecution: 'all',
   sapStatuses: [],
 };
 
@@ -192,6 +197,7 @@ function readPersistedActivityFilters(storageKey: string): PersistedActivityFilt
       dates: strings("dates"),
       origins: strings("origins"),
       confinedSpace: readConfinedSpaceFilter(parsed.confinedSpace),
+      reprogrammedAfterExecution: reprogrammingFilter(parsed.reprogrammedAfterExecution),
       sapStatuses: strings("sapStatuses").filter((status): status is SapConfirmationStatus =>
         SAP_STATUS_OPTIONS.includes(status as SapConfirmationStatus),
       ),
@@ -919,6 +925,9 @@ function WeeklyActivitiesPage() {
   const planningSaveQueueRef = useRef<Promise<void>>(Promise.resolve());
   const planningSavedRef = useRef(new Map<string, PlanningSnapshot>());
   const [planningSavePending, setPlanningSavePending] = useState(false);
+  const [reprogrammingChanges,setReprogrammingChanges]=useState<ReprogrammingChange[]|null>(null);
+  const reprogrammingResolve=useRef<((reason:string|null)=>void)|null>(null);
+  const finishReprogramming=(reason:string|null)=>{const resolve=reprogrammingResolve.current;reprogrammingResolve.current=null;setReprogrammingChanges(null);resolve?.(reason);};
   const dragSource = useRef<{ rowIndex: number; field: PlanningField } | null>(null);
   const dragTarget = useRef<{ rowIndex: number; field: PlanningField } | null>(null);
   const [search, setSearch] = useState("");
@@ -933,9 +942,13 @@ function WeeklyActivitiesPage() {
   const [dateFilters, setDateFilters] = useState<string[]>([]);
   const [originFilters, setOriginFilters] = useState<string[]>([]);
   const [confinedSpace, setConfinedSpace] = useState<ConfinedSpaceFilter>("all");
+  const [reprogrammedAfterExecution,setReprogrammedAfterExecution]=useState<ReprogrammingFilter>('all');
   const [sapStatusFilters, setSapStatusFilters] = useState<SapConfirmationStatus[]>([]);
   const [loadedFilterStorageKey, setLoadedFilterStorageKey] = useState<string | null>(null);
   const [selectedWeekId, setSelectedWeekId] = useState("");
+  const planningScope=`${session.userId}:${session.worksiteId}:${selectedWeekId}`;
+  const planningScopeRef=useRef(planningScope);planningScopeRef.current=planningScope;
+  useEffect(()=>{setReprogrammingChanges(null);return()=>{reprogrammingResolve.current?.(null);reprogrammingResolve.current=null;};},[session.userId,session.worksiteId,selectedWeekId]);
   useEffect(() => { planningSavedRef.current.clear(); setPlanningDrafts({}); }, [session.userId, session.worksiteId, selectedWeekId]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
@@ -973,6 +986,7 @@ function WeeklyActivitiesPage() {
     setDateFilters(stored.dates);
     setOriginFilters(stored.origins);
     setConfinedSpace(stored.confinedSpace);
+    setReprogrammedAfterExecution(stored.reprogrammedAfterExecution);
     setSapStatusFilters(stored.sapStatuses);
     setPage(0);
     setLoadedFilterStorageKey(filterStorageKey);
@@ -995,6 +1009,7 @@ function WeeklyActivitiesPage() {
         dates: dateFilters,
         origins: originFilters,
     confinedSpace,
+        reprogrammedAfterExecution,
         sapStatuses: sapStatusFilters,
       } satisfies PersistedActivityFilters),
     );
@@ -1013,6 +1028,7 @@ function WeeklyActivitiesPage() {
     dateFilters,
     originFilters,
     confinedSpace,
+    reprogrammedAfterExecution,
     sapStatusFilters,
   ]);
 
@@ -1063,6 +1079,7 @@ function WeeklyActivitiesPage() {
     dates: dateFilters,
     origins: originFilters,
     confinedSpace,
+    reprogrammedAfterExecution,
   };
   const hasSapSummaryFilters = Boolean(
     deferredSearch.trim() ||
@@ -1076,6 +1093,7 @@ function WeeklyActivitiesPage() {
     gerFilters.length ||
     dateFilters.length ||
     confinedSpace !== "all" ||
+    reprogrammedAfterExecution !== 'all' ||
     originFilters.length ||
     sapStatusFilters.length,
   );
@@ -1581,6 +1599,7 @@ function WeeklyActivitiesPage() {
     dateFilters.length > 0 ? "1" : "",
     originFilters.length > 0 ? "1" : "",
     confinedSpace !== "all" ? "1" : "",
+    reprogrammedAfterExecution !== 'all' ? '1' : '',
     canViewSap && sapStatusFilters.length > 0 ? "1" : "",
   ].filter(Boolean).length;
 
@@ -1597,6 +1616,7 @@ function WeeklyActivitiesPage() {
     setDateFilters([]);
     setOriginFilters([]);
     setConfinedSpace("all");
+    setReprogrammedAfterExecution('all');
     setSapStatusFilters([]);
     setPage(0);
   }
@@ -1655,12 +1675,14 @@ function WeeklyActivitiesPage() {
     payload: ReturnType<typeof planningPayload>[],
     showSuccess = false,
   ) {
+    const savingScope=planningScope;
     setPlanningDrafts(previous => clearSavedPlanningDraft(previous, payload.filter(row => row.fields.length === 0)));
     payload = payload.filter(row => row.fields.length > 0);
-    if (!payload.length) return;
+    if (!payload.length) return true;
     planningSavesPendingRef.current += 1;
     setPlanningSavePending(true);
     const run = planningSaveQueueRef.current.then(async () => {
+      if(planningScopeRef.current!==savingScope){planningSavesPendingRef.current=Math.max(0,planningSavesPendingRef.current-1);if(!planningSavesPendingRef.current)setPlanningSavePending(false);return false;}
       const versionedPayload = payload.map(patch => {
         const saved = planningSavedRef.current.get(patch.id);
         if (!saved || saved.version <= patch.expectedVersion) return patch;
@@ -1669,8 +1691,16 @@ function WeeklyActivitiesPage() {
         return buildPlanningPatch(saved, Object.fromEntries(patch.fields.map(f => [f, patch[keys[f]]])));
       }).filter(row => row.fields.length > 0);
       try {
-        if (!versionedPayload.length) { setPlanningDrafts(previous => clearSavedPlanningDraft(previous, payload)); return; }
-        const result = await savePlanningFields({ data: { rows: versionedPayload } });
+        if (!versionedPayload.length) { setPlanningDrafts(previous => clearSavedPlanningDraft(previous, payload)); return true; }
+        let result = await savePlanningFields({ data: { rows: versionedPayload } });
+        if(planningScopeRef.current!==savingScope)return false;
+        if(!result.ok && 'needsReprogramming' in result && result.needsReprogramming?.length){
+          const changes=result.needsReprogramming;
+          const reason=await new Promise<string|null>(resolve=>{reprogrammingResolve.current=resolve;setReprogrammingChanges(changes);});
+          if(reason===null){setPlanningDrafts(previous=>clearSavedPlanningDraft(previous,versionedPayload));return false;}
+          // Only after explicit user confirmation. Never retry an uncertain write automatically.
+          result=await savePlanningFields({data:{rows:versionedPayload.map(row=>({...row,reprogrammingReason:reason}))}});
+        }
         if (!result.ok) throw new Error(result.error);
         for (const row of result.rows ?? []) planningSavedRef.current.set(row.id, row);
         setPlanningDrafts(previous => clearSavedPlanningDraft(previous, versionedPayload));
@@ -1678,6 +1708,7 @@ function WeeklyActivitiesPage() {
         if (showSuccess) toast.success(`${result.count} atividade(s) preenchida(s).`);
         notifyActivityCapacity(result);
         qc.invalidateQueries({ queryKey: ["activities"] });
+        return true;
       } catch (error: any) {
         // Preserve our last confirmed save until a newer remote version arrives.
         const failedIds = new Set(payload.map((row) => row.id));
@@ -1686,13 +1717,14 @@ function WeeklyActivitiesPage() {
         );
         qc.invalidateQueries({ queryKey: ["activities"] });
         toast.error(error?.message ?? "Não foi possível salvar os campos de liberação.");
+        return false;
       } finally {
         planningSavesPendingRef.current = Math.max(0, planningSavesPendingRef.current - 1);
         if (planningSavesPendingRef.current === 0) setPlanningSavePending(false);
       }
     });
-    planningSaveQueueRef.current = run.catch(() => undefined);
-    await run;
+    planningSaveQueueRef.current = run.then(()=>undefined,()=>undefined);
+    return await run;
   }
 
   async function changePtColor(row: ActivityRow, color: PtColor | null) {
@@ -1828,7 +1860,7 @@ function WeeklyActivitiesPage() {
     }
     setIsExporting(true);
     try {
-      const fetched = (await fetchActivitiesPage(0, 5000)).rows;
+      const fetched = await readAllPages<ActivityRow>(async(offset,size)=>(await fetchActivitiesPage(offset/size,size)).rows,undefined,1000);
       const filtered =
         canViewSap && sapStatusFilters.length > 0
           ? fetched.filter((row) => {
@@ -1840,6 +1872,7 @@ function WeeklyActivitiesPage() {
       const responsibleHeader = "Responsável pela informação";
       const reportedAtHeader = "Data da informação";
       const extraHeaders = [
+        'Reprogramações',
         "Ger",
         "Nº PT",
         "Cor da PT",
@@ -1909,6 +1942,7 @@ function WeeklyActivitiesPage() {
             else row[header] = planning[header] ?? "";
           }
           row["Ger"] = gerLabel(activity);
+          row['Reprogramações']=reprogrammingExport(activity.reprogramming_history);
           row["Nº PT"] = planningValue(activity, "pt_number");
           const color = effectivePtColor(activity);
           row["Cor da PT"] = color ? PT_COLOR_LABELS[color] : "";
@@ -1922,12 +1956,14 @@ function WeeklyActivitiesPage() {
           return row;
         });
 
+      const hasReprogrammingOverflow=rows.some(row=>String(row['Reprogramações']).length>32767);
+      for(const row of rows)row['Reprogramações']=reprogrammingExcelCell(String(row['Reprogramações']));
       const worksheet = XLSX.utils.json_to_sheet(rows, { header: exportHeaders });
       worksheet["!cols"] = exportHeaders.map((name) => ({
         wch:
           name === "TxtDesc.Oper."
             ? 42
-            : name === "Justificativa" || name === "Observações" || name === responsibleHeader
+            : name === "Justificativa" || name === "Observações" || name === 'Reprogramações' || name === responsibleHeader
               ? 34
               : name === "Tipo de Liberação" || name === reportedAtHeader
                 ? 18
@@ -1935,6 +1971,14 @@ function WeeklyActivitiesPage() {
       }));
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, "Acompanhamento");
+      if(hasReprogrammingOverflow){
+        const details=filtered.flatMap(activity=>(activity.reprogramming_history??[]).map(entry=>({
+          Ordem:activity.order_number??'',Operação:fmtPlan(activity.planning_data,'Op')??'',Confirmação:activityConfirmation(activity),
+          'Data anterior':entry.previous_date??'', 'Nova data':entry.new_date??'',Justificativa:entry.reason,
+          'Alterado por':entry.actor_name,'Alterado em (Brasília)':new Date(entry.changed_at).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}),
+        })));
+        XLSX.utils.book_append_sheet(workbook,XLSX.utils.json_to_sheet(details),'Reprogramações');
+      }
       const code = String(activeWeek.data.code ?? "semana").replace(/\//g, "-");
       XLSX.writeFile(workbook, `${code}-apontamentos-filtrados.xlsx`);
       toast.success(
@@ -2820,6 +2864,11 @@ function WeeklyActivitiesPage() {
 
       {/* Toolbar */}
       <Toolbar className="mb-3">
+        <label className="text-xs">Reprogramada após execução
+          <select aria-label="Filtrar reprogramada após execução" className="input-base mt-1 block" value={reprogrammedAfterExecution} onChange={event=>{setReprogrammedAfterExecution(reprogrammingFilter(event.target.value));setPage(0);}}>
+            <option value="all">Todos</option><option value="yes">Sim</option><option value="no">Não (sem registro)</option>
+          </select>
+        </label>
         <div className="relative min-w-[240px] flex-1">
           <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <input
@@ -3181,6 +3230,7 @@ function WeeklyActivitiesPage() {
                                   }}
                                   onDrop={() => fillPlanningByDrag(rowIndex, field)}
                                 />
+                                {field==='scheduled_date' && <ReprogrammingHistory entries={r.reprogramming_history}/>}
                                 {field === "pt_number" &&
                                   (hasPtColorChoice(r) ? (
                                     <PtColorSelector
@@ -3372,6 +3422,7 @@ function WeeklyActivitiesPage() {
                     <span className="font-semibold">Motivo do cancelamento:</span> {r.justification}
                   </div>
                 )}
+                <ReprogrammingHistory entries={r.reprogramming_history}/>
                 {r.reported_by_name && (
                   <div className="mt-2 border-t border-border pt-1.5 text-[10px] text-muted-foreground">
                     Últ.: {r.reported_by_name} · {formatDateTime(r.reported_at)}
@@ -3582,6 +3633,7 @@ function WeeklyActivitiesPage() {
       {planningFieldsOpen && (
         <PlanningFieldsModal
           rows={filtered.filter((row) => selected.has(row.id))}
+          onSaveRows={rows=>persistPlanningRows(rows,true)}
           onClose={() => setPlanningFieldsOpen(false)}
           onSaved={() => {
             setPlanningFieldsOpen(false);
@@ -3695,6 +3747,7 @@ function WeeklyActivitiesPage() {
         </Modal>
       )}
 
+      {reprogrammingChanges && <ReprogrammingReasonDialog changes={reprogrammingChanges} onResolve={finishReprogramming}/>}
       {editing && (
         <ApontarModal
           activity={editing}
@@ -3757,14 +3810,15 @@ function getLinkedImmediateIds(pd: Record<string, unknown> | null): string[] {
 
 function PlanningFieldsModal({
   rows,
+  onSaveRows,
   onClose,
   onSaved,
 }: {
   rows: ActivityRow[];
+  onSaveRows:(rows:ReturnType<typeof buildPlanningPatch>[])=>Promise<boolean>;
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const saveFields = useServerFn(bulkUpdateActivityPlanningFields);
   const [saving, setSaving] = useState(false);
   const [grid, setGrid] = useState(() =>
     rows
@@ -3804,11 +3858,7 @@ function PlanningFieldsModal({
       setSaving(true);
       const changed = parsed.filter(row => row.fields.length > 0);
       if (!changed.length) { onSaved(); return; }
-      const result = await saveFields({ data: { rows: changed } });
-      if (!result.ok) throw new Error(result.error);
-      toast.success(`${result.count} atividade(s) atualizada(s).`);
-      notifyActivityCapacity(result);
-      onSaved();
+      if(await onSaveRows(changed))onSaved();
     } catch (error: any) {
       toast.error(error?.message ?? "Não foi possível salvar os campos de liberação.");
     } finally {
@@ -4125,6 +4175,7 @@ const HISTORY_LABELS: Record<string, string> = {
   status: "Status",
   justification: "Justificativa",
   observation: "Observações",
+  reprogramming_reason: 'Justificativa da reprogramação após execução',
   order_number: "Ordem",
   note_number: "Nota",
   description: "Descrição",
