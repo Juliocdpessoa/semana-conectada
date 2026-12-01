@@ -782,6 +782,7 @@ function PlanningGridCell({
   value,
   field,
   editable,
+  commitDateOnChange = false,
   onChange,
   onCommit,
   onCancelEdit,
@@ -794,6 +795,7 @@ function PlanningGridCell({
   value: string;
   field: PlanningField;
   editable: boolean;
+  commitDateOnChange?: boolean;
   onChange: (value: string) => void;
   onCommit: (value: string, baseline?: string) => void;
   onCancelEdit: () => void;
@@ -806,6 +808,7 @@ function PlanningGridCell({
   const [isDragOver, setIsDragOver] = useState(false);
   const focusedValue = useRef(value);
   const cellDirty = useRef(false);
+  const committedOnChange = useRef(false);
 
   if (!editable) {
     return field === "scheduled_date" ? <>{formatDate(value || null)}</> : <>{value || "—"}</>;
@@ -860,9 +863,22 @@ function PlanningGridCell({
         <input
           type={field === "scheduled_date" ? "date" : "text"}
           value={value}
-          onFocus={() => { focusedValue.current = value; cellDirty.current = false; }}
-          onChange={(event) => { cellDirty.current = true; onChange(event.target.value); }}
+          onFocus={() => { focusedValue.current = value; cellDirty.current = false; committedOnChange.current = false; }}
+          onChange={(event) => {
+            const next = event.target.value;
+            cellDirty.current = true;
+            committedOnChange.current = false;
+            onChange(next);
+            if (field === "scheduled_date" && commitDateOnChange && event.target.validity.valid &&
+                (next === "" || /^\d{4}-\d{2}-\d{2}$/.test(next)) && next !== focusedValue.current) {
+              // The confirmation dialog takes focus; its blur must not submit twice or clear the draft.
+              committedOnChange.current = true;
+              cellDirty.current = false;
+              onCommit(next, focusedValue.current);
+            }
+          }}
           onBlur={(event) => {
+            if (committedOnChange.current) { committedOnChange.current = false; return; }
             if (cellDirty.current && event.target.value.trim() !== focusedValue.current.trim())
               onCommit(event.target.value, focusedValue.current);
             else onCancelEdit();
@@ -3209,6 +3225,7 @@ function WeeklyActivitiesPage() {
                                 <PlanningGridCell
                                   value={planningValue(r, field)}
                                   field={field}
+                                  commitDateOnChange={r.status === "EXECUTADO"}
                                   editable={
                                     (canEditPlanningFields ||
                                       (isOperationOnly && (field === "pt_number" || field === "libra"))) &&
