@@ -3,7 +3,7 @@
 // Operational reads retain the bounded direct/relay routing preference.
 // The transport itself
 // never retries: one network attempt per call. A non-idempotent call (password
-// sign-in, refresh, logout) whose outcome was ambiguous is never sent again with
+// sign-in, signup, refresh, logout) whose outcome was ambiguous is never sent again with
 // the same credentials; repeats get a local "not repeated" answer instead.
 import { ACCESS_RELAY_PREFIX, matchAccessOperation, type AccessOperationKind } from "./access-transport-policy";
 import { fetchReadWithDeadline } from './read-fetch-deadline';
@@ -18,6 +18,7 @@ const REFRESH_ROUTE_HISTORY_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** How long an identical non-idempotent call stays blocked after an ambiguous outcome. */
 export const NOT_REPEATED_TTL_MS: Partial<Record<AccessOperationKind, number>> = {
+  "auth-signup": 60_000,
   "auth-password": 60_000,
   "auth-logout": 60_000,
   // A refresh token that may already have been rotated must not be sent again in

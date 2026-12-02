@@ -13,6 +13,42 @@ const APP = "https://www.nexoprog.com.br";
 const UID = "00000000-0000-0000-0000-000000000001";
 const TOKEN = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1MSJ9.signature-user-one";
 
+test('signup relay accepts only standard applicant fields and official redirects',()=>{
+ const path='/auth/v1/signup';
+ expect(matchAccessOperation('POST',path,'')?.kind).toBe('auth-signup');
+ expect(matchAccessOperation('POST',path,'?redirect_to='+encodeURIComponent(APP+'/atividades'))?.idempotent).toBe(false);
+ for(const query of ['?redirect_to=https://evil.example/atividades','?redirect_to='+encodeURIComponent(APP+'/atividades')+'&extra=x'])expect(matchAccessOperation('POST',path,query)).toBeNull();
+ expect(matchAccessOperation('GET',path,'')).toBeNull();
+ const body={email:'fixture@example.com',password:'fixture-password',data:{full_name:'Applicant fixture',worksite_id:UID},gotrue_meta_security:{},code_challenge:null,code_challenge_method:null};
+ expect(accessBodyAllowed('auth-signup',JSON.stringify(body))).toBe(true);
+ for(const bad of [{...body,role:'admin'},{...body,data:{...body.data,approval_status:'approved'}},{...body,data:{...body.data,worksite_id:'invalid'}},{...body,password:'short'},{...body,phone:'123'},{...body,code_challenge:'abc',code_challenge_method:'plain'}])expect(accessBodyAllowed('auth-signup',JSON.stringify(bad))).toBe(false);
+});
+
+test('signup relay forwards public registration only, never administrator credentials or approval metadata',async()=>{
+ const body={email:'fixture@example.com',password:'fixture-password',data:{full_name:'Applicant fixture',worksite_id:UID}};
+ const up=fakeUpstream(()=>json({user:{id:UID},session:null}));
+ const request=(data:unknown)=>new Request(APP+ACCESS_RELAY_PREFIX+'/auth/v1/signup',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+TOKEN},body:JSON.stringify(data)});
+ const result=await relay(request(body),up.f);
+ expect(result.status).toBe(200);expect(up.calls.length).toBe(1);
+ expect(new Headers(up.calls[0]!.init.headers).get('authorization')).toBeNull();
+ expect(JSON.parse(String(up.calls[0]!.init.body))).toEqual(body);
+ const refused=await relay(request({...body,data:{...body.data,role:'admin'}}),up.f);
+ expect(refused.status).toBe(400);expect(up.calls.length).toBe(1);
+});
+
+test('SDK signup starts on relay, preserves applicant metadata, and is not replayed after ambiguous failure',async()=>{
+ const calls:{url:string;body:string}[]=[];
+ const transport=createAccessFetch((async(input,init)=>{calls.push({url:String(input),body:String(init?.body)});return new Response(JSON.stringify({code:'nexo_access_upstream_failed',message:'nexo_access_upstream_failed'}),{status:502,headers:{'content-type':'application/json','x-nexo-access-outcome':'ambiguous'}});}) as typeof fetch,
+ {supabaseUrl:UP,relayOrigin:APP,hint:{useRelay:()=>false,markDirectFailed:()=>{}},preferAccessRelay:true});
+ const client=createClient(UP,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:transport}});
+ const credentials={email:'fixture@example.com',password:'fixture-password',options:{emailRedirectTo:APP+'/atividades',data:{full_name:'Applicant fixture',worksite_id:UID}}};
+ await client.auth.signUp(credentials);
+ await client.auth.signUp(credentials);
+ expect(calls.length).toBe(1);
+ expect(calls[0]!.url.startsWith(APP+ACCESS_RELAY_PREFIX+'/auth/v1/signup')).toBe(true);
+ expect(accessBodyAllowed('auth-signup',calls[0]!.body)).toBe(true);
+});
+
 test('SAP allocation read has a fixed bounded body; no filters, actor or mutation allowed',()=>{
  const path='/rest/v1/rpc/get_activity_sap_allocation_page';
  const op=matchAccessOperation('POST',path,'');expect(op?.kind).toBe('rpc-read');
@@ -92,7 +128,7 @@ test("allowlist rejects other tables, writes, functions, admin paths and query t
     ["GET", "/auth/v1/user", "?x=1"],
     ["PUT", "/auth/v1/user", ""],
     ["GET", "/auth/v1/admin/users", ""],
-    ["POST", "/auth/v1/signup", ""],
+    ["POST", "/auth/v1/signup", "?redirect_to=https://evil.example"],
     ["GET", "/auth/v1/../admin/users", ""],
     ["GET", "/auth/v1/%2e%2e/admin/users", ""],
     ["GET", "/rest/v1//profiles", "?select=email"],

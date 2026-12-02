@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { z } from "zod";
 import { BrandLogo } from "@/components/brand-logo";
-import { accessStep, AccessLoadError, accessErrorMessage } from "@/lib/access-diagnostics";
+import { accessStep, AccessLoadError, accessErrorMessage, diagnosticCategory } from "@/lib/access-diagnostics";
 import { reportCentralDiagnostic, setAccessDiagnosticIdentity } from "@/lib/access-diagnostics-client";
 import {
   ShieldCheck,
@@ -90,6 +90,13 @@ function AuthPage() {
           },
         });
         if (error) {
+          if (["network", "timeout", "server"].includes(diagnosticCategory(error)) ||
+              /nexo_access_(not_repeated|upstream|unavailable|timeout)/i.test(error.message ?? "")) {
+            const failure = new AccessLoadError("identity", diagnosticCategory(error)==="runtime" ? "network" : diagnosticCategory(error), 1, 0);
+            const id = reportCentralDiagnostic(failure, "/auth");
+            setAccessFailure({id,message:"Não foi possível confirmar o envio do cadastro. Não repetimos o envio automaticamente. Aguarde um minuto e consulte a administração antes de tentar novamente."});
+            return;
+          }
           const msg = error.message?.toLowerCase() ?? "";
           if (msg.includes("already") || msg.includes("registered") || msg.includes("exists")) {
             toast.error("Este e-mail já possui cadastro. Use 'Entrar' ou 'Esqueci minha senha'.");

@@ -154,7 +154,7 @@ export async function relayAccessRequest(request: Request, config: AccessRelayCo
     // The upstream still validates that token and applies the existing RLS policies.
     if (["employees", "overtime_requests"].includes(op.target ?? "") && (!bearer || bearer === key))
       return relayError(401, "nexo_access_auth_required");
-    const tokenGrant = op.kind === "auth-password" || op.kind === "auth-refresh";
+    const tokenGrant = op.kind === "auth-password" || op.kind === "auth-refresh" || op.kind === "auth-signup";
     if (bearer && bearer !== key && !tokenGrant) headers.set("authorization", `Bearer ${bearer}`);
     if (body !== "") headers.set("content-type", "application/json");
     const apiVersion = request.headers.get("x-supabase-api-version");

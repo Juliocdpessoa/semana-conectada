@@ -1,6 +1,6 @@
 // Allowlist shared by the browser transport and the same-origin relay.
 // Two groups may use the relay, and nothing else:
-//  1. access: sign in, keep the session and pass the access gate
+//  1. access: request registration, sign in, keep the session and pass the access gate
 //     (user, password state, profile, roles, worksite, membership);
 //  2. Atividades page reads (weekly RPBC page and continuous Fiocruz page):
 //     page configuration, weeks, get_activities_page, lightweight SAP allocation, SAP overview/outside/
@@ -18,6 +18,7 @@ export const ACCESS_RELAY_MAX_BODY_BYTES = 256 * 1024;
 
 export type AccessOperationKind =
   | "auth-password"
+  | "auth-signup"
   | "auth-refresh"
   | "auth-user"
   | "auth-logout"
@@ -189,6 +190,13 @@ export function matchAccessOperation(method: string, pathname: string, search: s
   if (!/^\/[a-z0-9_/]+$/.test(pathname) || pathname.includes("//")) return null;
   if (search.length > 4000) return null;
 
+  if (pathname === "/auth/v1/signup" && m === "POST") {
+    const params = [...new URLSearchParams(search)];
+    const valid = params.length === 0 || (params.length === 1 && params[0]![0] === "redirect_to" &&
+      /^https:\/\/(www\.)?nexoprog\.com\.br\/atividades$/.test(params[0]![1]));
+    return valid ? op("auth-signup", "POST", false) : null;
+  }
+
   if (pathname === "/auth/v1/token" && m === "POST") {
     const params = new URLSearchParams(search);
     if ([...params.keys()].length !== 1) return null;
@@ -252,6 +260,19 @@ export function accessBodyAllowed(kind: AccessOperationKind, body: string, targe
       typeof parsed["refresh_token"] === "string" &&
       /^[A-Za-z0-9_-]{1,512}$/.test(parsed["refresh_token"])
     );
+  if (kind === "auth-signup") {
+    if (!keys.every(k => ["email","password","data","gotrue_meta_security","code_challenge","code_challenge_method"].includes(k))) return false;
+    const {email,password,data,gotrue_meta_security:meta,code_challenge:challenge,code_challenge_method:method}=parsed;
+    if(typeof email!=="string" || email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return false;
+    if(typeof password!=="string" || password.length<8 || password.length>72)return false;
+    if(!isPlainObject(data) || Object.keys(data).length!==2 ||
+       typeof data.full_name!=="string" || data.full_name.trim().length<2 || data.full_name.length>100 ||
+       typeof data.worksite_id!=="string" || !UUID.test(data.worksite_id))return false;
+    if(meta!==undefined && (!isPlainObject(meta) || !Object.keys(meta).every(k=>k==="captcha_token") ||
+      (meta.captcha_token!==undefined && (typeof meta.captcha_token!=="string" || meta.captcha_token.length>4096))))return false;
+    return (challenge==null && method==null) ||
+      (typeof challenge==="string" && /^[A-Za-z0-9_-]{43,128}$/.test(challenge) && method==="s256");
+  }
   // auth-password
   if (!keys.every((k) => k === "email" || k === "password" || k === "gotrue_meta_security")) return false;
   const { email, password, gotrue_meta_security: meta } = parsed;
