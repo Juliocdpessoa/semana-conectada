@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { rsTransport } from '@/lib/rs-transport';
+import { repetitionWeekTotals } from '@/lib/rs-repetition-totals';
 
 type Repeated = {confirmation:string;order_number:string;operation:string;description:string;centers:string;first_week_code:string;first_week_id:string;planned_hh:number;occurrences:{week_id:string;week_code:string;planned:number|null}[]};
 export type RsRepetitions = {excluded:boolean;rows:Repeated[];rule:string};
@@ -10,18 +11,19 @@ export function RsRepetitionsPanel({weeks,userId,worksiteId,local,version=null,e
  const ids=weeks.map(w=>w.id).join('|');
  const query=useQuery({queryKey:['rs-repetitions',userId,worksiteId,ids,local,version],enabled:open,staleTime:60000,refetchOnWindowFocus:false,
   queryFn:async()=>{
-   const out:{week:string;data:RsRepetitions}[]=[];
+   const out:{week:string;weekId:string;data:RsRepetitions}[]=[];
    // Sequential, only while the conference is open; never one request per task.
    for(const week of weeks){
     const result=await rsTransport.rpc('get_weekly_rs_repetitions',{p_week_id:week.id,p_local:local||null,p_version:weeks.length===1?version:null,p_exclude:false});
     if(result.error)throw new Error(result.error.message);
     const data=(result.data as {repetitions:RsRepetitions}).repetitions;
     if(!data)throw new Error('Comparação indisponível.');
-    out.push({week:week.code,data});
+    out.push({week:week.code,weekId:week.id,data});
    }
    return out;
   }});
- const rows=(query.data??[]).flatMap(w=>w.data.rows.map(r=>({...r,week:w.week}))).filter(r=>[r.confirmation,r.order_number,r.operation,r.description,r.centers,r.week].join(' ').toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')));
+ const rows=(query.data??[]).flatMap(w=>w.data.rows.map(r=>({...r,week:w.week,weekId:w.weekId}))).filter(r=>[r.confirmation,r.order_number,r.operation,r.description,r.centers,r.week].join(' ').toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')));
+ const totals=repetitionWeekTotals(weeks,rows);
  return <details className="surface-card p-4" onToggle={e=>setOpen(e.currentTarget.open)}>
   <summary className="cursor-pointer text-sm font-medium">Conferência de confirmações repetidas entre semanas</summary>
   {open&&<div className="mt-4 space-y-3">
@@ -32,7 +34,9 @@ export function RsRepetitionsPanel({weeks,userId,worksiteId,local,version=null,e
     <div className="overflow-x-auto rounded-md border"><table className="w-full min-w-[980px] text-xs"><thead className="bg-muted"><tr>{['Semana selecionada','Confirmação','Ordem / operação','Descrição da tarefa','Centros','Primeira semana','HH nesta semana','Situação'].map(s=><th key={s} className="p-3 text-left">{s}</th>)}</tr></thead><tbody>
      {rows.map(r=><tr key={r.week+':'+r.confirmation} className="border-t align-top hover:bg-muted/50"><td className="p-3">{r.week}</td><td className="p-3">{r.confirmation}</td><td className="p-3">{r.order_number} / {r.operation}</td><td className="w-80 min-w-64 p-3"><div className="line-clamp-2" title={r.description}>{r.description||'Descrição não informada na fonte'}</div><details className="mt-2"><summary className="cursor-pointer text-primary">Ver ocorrências</summary><p className="mt-2 whitespace-pre-wrap break-words">{r.description}</p><ul className="mt-2 space-y-1">{r.occurrences.map(o=><li key={o.week_id}>{o.week_code}: {hh(o.planned)} HH{o.week_id===r.first_week_id?' · primeira programação':''}</li>)}</ul></details></td><td className="p-3">{r.centers}</td><td className="p-3">{r.first_week_code}</td><td className="p-3 text-right">{hh(r.planned_hh)}</td><td className="p-3">{excluded?'Desconsiderada no cálculo exibido':'Repetida · mantida no cálculo normal'}</td></tr>)}
      {!rows.length&&<tr><td colSpan={8} className="p-4 text-muted-foreground">Nenhuma confirmação repetida encontrada neste recorte.</td></tr>}
-    </tbody></table></div>
+    </tbody><tfoot className="border-t-2 bg-muted font-semibold">
+     {totals.map(total=><tr key={total.id}><th scope="row" colSpan={6} className="p-3 text-left">Total das repetidas · {total.code}</th><td className="p-3 text-right tabular-nums">{hh(total.hours)} HH</td><td className="p-3 text-[11px] font-normal text-muted-foreground">Soma das confirmações exibidas; respeita a busca e o local.</td></tr>)}
+    </tfoot></table></div>
    </>}
   </div>}
  </details>;
