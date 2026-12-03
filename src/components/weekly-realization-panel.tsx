@@ -7,6 +7,7 @@ import { WeeklyRsArchive, type RsClosure } from "@/components/weekly-rs-archive"
 import { RsWeekSelector } from "@/components/rs-week-selector";
 import { RsCenterPendingTasks } from "@/components/rs-center-pending-tasks";
 import { RsWeeklyEvolution } from "@/components/rs-weekly-evolution";
+import { RsRepetitionsPanel, type RsRepetitions } from "@/components/rs-repetitions";
 import {
   consolidateMonthlyRs,
   rsWeekOverlapsMonth,
@@ -44,6 +45,7 @@ type Week = {
   sap_closure_status?: string;
 };
 type RsData = {
+  repetitions?: RsRepetitions;
   consolidated?: {
     weeks: MonthlyRsWeek[];
     complete: boolean;
@@ -148,6 +150,8 @@ export function WeeklyRealizationPanel({
     setSelectedWeeks(null);
   }
   const [hideNonRs, setHideNonRs] = useState(true);
+  const [excludeRepetitions, setExcludeRepetitions] = useState(false);
+  useEffect(() => setExcludeRepetitions(false), [userId, worksiteId]);
   const [local, setLocal] = useState(() => {
     const value =
       typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("local");
@@ -174,6 +178,7 @@ export function WeeklyRealizationPanel({
   const evolutionPanel =
     mode === "indicator" && !weeks.isError ? (
       <RsWeeklyEvolution
+        excludeRepetitions={excludeRepetitions}
         weeks={visibleWeeks}
         local={local}
         userId={userId}
@@ -304,7 +309,8 @@ export function WeeklyRealizationPanel({
             </label>
           )}
           {mode === "indicator" && (
-            <label className="flex h-9 cursor-pointer items-center gap-2 text-xs 2xl:col-start-7 2xl:row-start-1">
+            <div className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-2 2xl:col-start-7 2xl:row-start-1">
+            <label className="flex cursor-pointer items-center gap-2 text-xs">
               <input
                 type="checkbox"
                 checked={hideNonRs}
@@ -312,6 +318,11 @@ export function WeeklyRealizationPanel({
               />
               Ocultar centros fora do RS
             </label>
+            <label className="flex cursor-pointer items-center gap-2 text-xs">
+              <input type="checkbox" checked={excludeRepetitions} onChange={event=>setExcludeRepetitions(event.target.checked)}/>
+              Desconsiderar confirmações repetidas
+            </label>
+            </div>
           )}
         </div>
         {weeks.isError ? (
@@ -325,6 +336,7 @@ export function WeeklyRealizationPanel({
           />
         ) : mode === "indicator" && activeWeeks.length > 1 ? (
           <SelectedWeeksResults
+            excludeRepetitions={excludeRepetitions}
             afterResults={evolutionPanel}
             weeks={activeWeeks}
             userId={userId}
@@ -335,6 +347,7 @@ export function WeeklyRealizationPanel({
           />
         ) : activeWeeks[0] ? (
           <WeeklyResults
+            excludeRepetitions={excludeRepetitions}
             afterResults={evolutionPanel}
             key={activeWeeks[0].id}
             week={activeWeeks[0]}
@@ -363,6 +376,7 @@ export function WeeklyRealizationPanel({
 }
 
 function SelectedWeeksResults({
+  excludeRepetitions,
   afterResults,
   weeks,
   userId,
@@ -371,6 +385,7 @@ function SelectedWeeksResults({
   local,
   hideNonRs,
 }: {
+  excludeRepetitions: boolean;
   afterResults?: ReactNode;
   weeks: Week[];
   userId: string;
@@ -389,12 +404,12 @@ function SelectedWeeksResults({
     return () => clearTimeout(timer);
   }, [signature]);
   const query = useQuery({
-    queryKey: ["selected-weeks-rs", userId, worksiteId, settled, local],
+    queryKey: ["selected-weeks-rs", userId, worksiteId, settled, local, excludeRepetitions],
     enabled: settled === signature,
     staleTime: 30_000,
     refetchOnWindowFocus: false,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).rpc("get_monthly_rs_weeks", {
+      const { data, error } = await (supabase as any).rpc(excludeRepetitions ? "get_monthly_rs_repetition_weeks" : "get_monthly_rs_weeks", {
         p_worksite_id: worksiteId,
         p_week_ids: settled.split("|"),
         p_local: local || null,
@@ -504,6 +519,7 @@ function SelectedWeeksResults({
           </p>
         )}
         <RsContent
+          comparison={excludeRepetitions}
           afterResults={afterResults}
           week={weeks[0]}
           data={data}
@@ -516,12 +532,14 @@ function SelectedWeeksResults({
             await query.refetch();
           }}
         />
+        <RsRepetitionsPanel weeks={weeks} userId={userId} worksiteId={worksiteId} local={local} excluded={excludeRepetitions}/>
       </div>
     </div>
   );
 }
 
 function WeeklyResults({
+  excludeRepetitions,
   afterResults,
   week,
   userId,
@@ -532,6 +550,7 @@ function WeeklyResults({
   local,
   hideNonRs,
 }: {
+  excludeRepetitions: boolean;
   afterResults?: ReactNode;
   week: Week;
   userId: string;
@@ -545,13 +564,13 @@ function WeeklyResults({
   const qc = useQueryClient();
   const [version, setVersion] = useState<number | null>(null);
   const data = useQuery({
-    queryKey: ["weekly-rs", userId, worksiteId, week.id, mode, local, version],
+    queryKey: ["weekly-rs", userId, worksiteId, week.id, mode, local, version, excludeRepetitions],
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc(
-        mode === "availability" ? "get_weekly_realization" : "get_weekly_rs_report",
+        mode === "availability" ? "get_weekly_realization" : excludeRepetitions ? "get_weekly_rs_repetitions" : "get_weekly_rs_report",
         mode === "availability"
           ? { p_week_id: week.id }
-          : { p_week_id: week.id, p_local: local || null, p_version: version },
+          : { p_week_id: week.id, p_local: local || null, p_version: version, ...(excludeRepetitions ? {p_exclude:true} : {}) },
       );
       if (error) throw error;
       return data as RsData;
@@ -595,7 +614,7 @@ function WeeklyResults({
     <div className="contents">
       <div className="flex min-w-0 items-end gap-3 2xl:contents">
         <div className="min-w-0 flex-1">
-          <WeeklyRsArchive
+          {excludeRepetitions ? <p className="text-xs text-muted-foreground">Comparação sem repetições · fechamento original preservado. Desmarque o filtro para gerenciar o fechamento.</p> : <WeeklyRsArchive
             weekId={week.id}
             userId={userId}
             worksiteId={worksiteId}
@@ -606,7 +625,7 @@ function WeeklyResults({
             isFrozen={data.data.isFrozen}
             legacy={data.data.legacyClosedWithoutSnapshot}
             deadlinePassed={data.data.deadlinePassed}
-          />
+          />}
         </div>
         <button
           type="button"
@@ -625,6 +644,7 @@ function WeeklyResults({
       </div>
       <div className="min-w-0 2xl:col-span-7">
         <RsContent
+          comparison={excludeRepetitions}
           afterResults={afterResults}
           key={week.id + local}
           week={week}
@@ -638,12 +658,14 @@ function WeeklyResults({
             qc.invalidateQueries({ queryKey: ["weekly-rs", userId, worksiteId, week.id] })
           }
         />
+        <RsRepetitionsPanel weeks={[week]} userId={userId} worksiteId={worksiteId} local={local} version={version} excluded={excludeRepetitions}/>
       </div>
     </div>
   );
 }
 
 function RsContent({
+  comparison = false,
   afterResults,
   week,
   data,
@@ -653,6 +675,7 @@ function RsContent({
   local,
   hideNonRs,
 }: {
+  comparison?: boolean;
   afterResults?: ReactNode;
   week: Week;
   data: RsData;
@@ -780,6 +803,7 @@ function RsContent({
     : Math.min(totals.programmed, totals.available);
   return (
     <div className="space-y-4">
+      {comparison && <p role="status" className="rounded-md border border-primary/30 bg-primary/5 p-3 text-xs">Cálculo sem confirmações repetidas de semanas anteriores. A primeira semana da mesma obra é preservada. Disponibilidade HH e fechamentos originais não foram alterados. Detalhamentos operacionais permanecem como evidência original.</p>}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>
           {data.consolidated

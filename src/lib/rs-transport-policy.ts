@@ -25,6 +25,8 @@ const center = {
   ...page,
 };
 export const RS_RPC_SCHEMAS = {
+  get_weekly_rs_repetitions: z.object({ ...week, p_local: local, p_version: version.nullable().optional(), p_exclude: z.boolean() }).strict(),
+  get_monthly_rs_repetition_weeks: z.object({ p_worksite_id: uuid, p_week_ids: z.array(uuid).min(1).max(600), p_local: local }).strict(),
   get_monthly_rs_weeks: z
     .object({ p_worksite_id: uuid, p_week_ids: z.array(uuid).min(1).max(600), p_local: local })
     .strict(),

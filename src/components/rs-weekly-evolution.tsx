@@ -32,12 +32,14 @@ const percent = (value: number) =>
 const date = (value: string) => new Date(`${value}T12:00:00`).toLocaleDateString("pt-BR");
 
 export function RsWeeklyEvolution({
+  excludeRepetitions = false,
   weeks,
   local,
   userId,
   worksiteId,
   selectedIds,
 }: {
+  excludeRepetitions?: boolean;
   weeks: EvolutionWeek[];
   local: string;
   userId: string;
@@ -73,14 +75,14 @@ export function RsWeeklyEvolution({
   const window = evolutionWindow(weeks, page);
   const ids = window.weeks.map((week) => week.id);
   const query = useQuery({
-    queryKey: ["rs-weekly-evolution", userId, worksiteId, ids.join("|"), local],
+    queryKey: ["rs-weekly-evolution", userId, worksiteId, ids.join("|"), local, excludeRepetitions],
     enabled: visible && ids.length > 0,
     staleTime: 300_000,
     refetchOnWindowFocus: false,
     retry: 1,
     queryFn: async ({ signal }) => {
       const { data, error } = await (supabase as any)
-        .rpc("get_monthly_rs_weeks", {
+        .rpc(excludeRepetitions ? "get_monthly_rs_repetition_weeks" : "get_monthly_rs_weeks", {
           p_worksite_id: worksiteId,
           p_week_ids: ids,
           p_local: local || null,

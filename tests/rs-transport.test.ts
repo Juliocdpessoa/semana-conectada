@@ -29,7 +29,14 @@ test("accepts existing read shapes and enforces IDs, page sizes and source limit
       p_limit: 50,
     }),
   ).toThrow();
-  expect(Object.keys(RS_RPC_SCHEMAS)).toHaveLength(18);
+  expect(Object.keys(RS_RPC_SCHEMAS)).toHaveLength(20);
+});
+
+test('repetition reads require a boolean mode, valid week/local/version and reject actor or mutation parameters',()=>{
+ const body={p_week_id:id,p_local:'IARI',p_version:null,p_exclude:true};
+ expect(parseRsRpc('get_weekly_rs_repetitions',body)).toEqual(body);
+ for(const bad of [{...body,p_exclude:'true'},{...body,actor_id:id},{...body,p_version:-1},{...body,p_local:'OTHER'},{...body,save:true}])expect(()=>parseRsRpc('get_weekly_rs_repetitions',bad)).toThrow();
+ expect(parseRsRpc('get_monthly_rs_repetition_weeks',{p_worksite_id:id,p_week_ids:[id],p_local:null})).toEqual({p_worksite_id:id,p_week_ids:[id],p_local:null});
 });
 test("availability save preserves week, rows, filename and optimistic version", () => {
   const payload = {
