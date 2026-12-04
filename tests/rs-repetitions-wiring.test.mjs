@@ -12,10 +12,13 @@ test('comparison is opt-in, included in each query identity, and does not replac
  assert.match(source,/excludeRepetitions \? <p[\s\S]*?fechamento[\s\S]*?: <WeeklyRsArchive/);
  assert.match(read('src/components/rs-weekly-evolution.tsx'),/local, excludeRepetitions, 'sap-v2'\]/);
 });
-test('conference is lazy, user/worksite scoped, searchable and contains bounded description plus full detail',()=>{
+test('conference is viewport lazy, user/worksite scoped, flat and searchable with bounded cells',()=>{
  const source=read('src/components/rs-repetitions.tsx');
- assert.match(source,/enabled:open/);assert.match(source,/userId,worksiteId,ids,local,version/);
- assert.match(source,/line-clamp-2/);assert.match(source,/Ver ocorrências/);assert.match(source,/Descrição da tarefa/);
+ assert.match(source,/enabled:visible/);assert.match(source,/userId,worksiteId,ids,local,version/);
+ assert.match(source,/line-clamp-3/);assert.doesNotMatch(source,/<details|Ver ocorrências/);assert.match(source,/Descrição da tarefa/);
+ assert.match(source,/Status operacional/);assert.match(source,/o.status/);assert.match(source,/o.observation/);
+ assert.match(source,/slice\(currentPage\*PAGE_SIZE/);assert.match(source,/rows.reduce/);
+ assert.doesNotMatch(source,/get_weekly_rs_repetitions|get_rs_repetition_operational_details/);
  assert.doesNotMatch(source,/integrations\/supabase\/client|\.insert\(|\.update\(/);
 });
 test('new SQL is read-only on business records and all public reads enforce SAP and worksite access',()=>{
