@@ -90,6 +90,16 @@ async function loadPlanningContext(supabase: any, userId: string) {
   };
 }
 
+export const downloadWeeklyProgrammingTemplate = createServerFn({method:'POST'})
+  .middleware([requireSupabaseAuth])
+  .validator((input:unknown)=>z.object({}).strict().parse(input))
+  .handler(async({context})=>{
+    const access=await loadPlanningContext(context.supabase,context.userId);
+    if(!access.allowed || !access.worksiteId)throw new Error('Somente Planejamento ou Administração pode baixar o modelo.');
+    const {WEEKLY_MODEL_BASE64,WEEKLY_MODEL_FILENAME}=await import('./weekly-template-content.server');
+    return {filename:WEEKLY_MODEL_FILENAME,base64:WEEKLY_MODEL_BASE64};
+  });
+
 export const importWeek = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => importSchema.parse(data))

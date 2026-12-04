@@ -91,6 +91,6 @@ test("migration parity, access, source history, confirmation cap and archive rul
     new URL("../src/components/operational-imports.tsx", import.meta.url),
     "utf8",
   );
-  assert.ok(template.includes("aoa_to_sheet([[...RS_PROGRAM_COLUMNS]])"));
-  assert.ok(template.includes("book_append_sheet(wb, programacaoSap, RS_PROGRAM_SHEET)"));
+  assert.ok(template.includes("downloadWeeklyProgrammingTemplate({data:{}})"));
+  assert.ok(template.includes("parseRsProgramGrid("));
 });

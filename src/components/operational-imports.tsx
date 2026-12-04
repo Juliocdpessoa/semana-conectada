@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { createImmediateActivity, bulkCreateImmediateActivities } from "@/lib/activities.functions";
 import {
   importWeek,
+  downloadWeeklyProgrammingTemplate,
   activateWeek,
   deleteWeek,
   manageSapClosure,
@@ -23,10 +24,10 @@ import {
 import type { SessionInfo } from "@/routes/_authenticated/route";
 import { PageHeader, Panel, EmptyState, Modal, Field } from "@/components/ui-kit";
 import { NexoBackupStatus } from "@/components/nexo-backup-status";
+import { hasWeeklyOperationalInput } from '@/lib/weekly-template-input';
 import {
   chooseOperationalSheet,
   parseRsProgramGrid,
-  RS_PROGRAM_COLUMNS,
   RS_PROGRAM_SHEET,
   type RsProgramRow,
   rsProgramImportError,
@@ -133,52 +134,16 @@ const TEMPLATE_JUSTIFICATIONS = [
 ];
 
 async function downloadWeeklyTemplate() {
-  const XLSX = await import("xlsx");
-  const acompanhamento = XLSX.utils.aoa_to_sheet([[...WEEKLY_TEMPLATE_COLUMNS]]);
-  acompanhamento["!cols"] = WEEKLY_TEMPLATE_COLUMNS.map((name) => ({
-    wch:
-      name === "TxtDesc.Oper."
-        ? 42
-        : name === "Justificativa" || name === "Observações"
-          ? 34
-          : Math.max(11, name.length + 2),
-  }));
-
-  const dadosRows = [["Status", "Justificativa"]];
-  const total = Math.max(TEMPLATE_STATUSES.length, TEMPLATE_JUSTIFICATIONS.length);
-  for (let i = 0; i < total; i++)
-    dadosRows.push([TEMPLATE_STATUSES[i] ?? "", TEMPLATE_JUSTIFICATIONS[i] ?? ""]);
-  const dados = XLSX.utils.aoa_to_sheet(dadosRows);
-  dados["!cols"] = [{ wch: 22 }, { wch: 74 }];
-
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, acompanhamento, "Acompanhamento");
-  XLSX.utils.book_append_sheet(wb, dados, "Dados");
-  const programacaoSap = XLSX.utils.aoa_to_sheet([[...RS_PROGRAM_COLUMNS]]);
-  programacaoSap["!cols"] = RS_PROGRAM_COLUMNS.map((name) => ({
-    wch: name === "TxtDesc.Oper." ? 48 : Math.max(14, name.length + 2),
-  }));
-  XLSX.utils.book_append_sheet(wb, programacaoSap, RS_PROGRAM_SHEET);
-  XLSX.utils.sheet_add_aoa(
-    dados,
-    [
-      ["Aba", "Preenchimento"],
-      ["Acompanhamento", "Programação operacional dividida por dia."],
-      [
-        RS_PROGRAM_SHEET,
-        "Base original SAP: uma linha por confirmação. Trabalho contém o HH completo da semana selecionada, sem rateio pelas datas.",
-      ],
-      [
-        "Importante",
-        "Substitua os dados da semana anterior. Não copie exemplos ou totais junto das linhas.",
-      ],
-    ],
-    { origin: "D1" },
-  );
-  XLSX.writeFile(wb, "Modelo programação.xlsx");
-  toast.success("Modelo semanal baixado.");
+  try {
+    const {filename,base64}=await downloadWeeklyProgrammingTemplate({data:{}});
+    const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
+    const blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+    toast.success('Modelo padrão baixado: campos de entrada limpos e fórmulas preservadas.');
+  } catch { toast.error('Não foi possível baixar o modelo. Tente novamente.'); }
 }
-
 function normalize(s: string) {
   return s
     .toString()
@@ -243,6 +208,7 @@ function parseWorkbook(
             const key = headerRow[c]?.trim() || `col_${c}`;
             obj[key] = row[c] ?? null;
           }
+          if(!hasWeeklyOperationalInput(obj))continue;
           obj.__row = i + 1;
           obj.LIBRA = extractField(obj, "LIBRA");
           rows.push(obj);
@@ -307,6 +273,7 @@ export default function OperationalImports(props: { session: SessionInfo; tabs: 
 function OperationalImportsContent({ session, tabs }: { session: SessionInfo; tabs: ReactNode }) {
   const qc = useQueryClient();
   const [showImm, setShowImm] = useState(false);
+  const [downloadingTemplate, setDownloadingTemplate] = useState(false);
   const [showImmImport, setShowImmImport] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [exportingId, setExportingId] = useState<string | null>(null);
@@ -585,8 +552,8 @@ function OperationalImportsContent({ session, tabs }: { session: SessionInfo; ta
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button onClick={downloadWeeklyTemplate} className="btn-ghost">
-                <FileDown className="h-4 w-4" /> Baixar modelo semanal
+              <button disabled={downloadingTemplate} onClick={async()=>{setDownloadingTemplate(true);try{await downloadWeeklyTemplate();}finally{setDownloadingTemplate(false);}}} className="btn-ghost disabled:opacity-50">
+                <FileDown className="h-4 w-4" /> {downloadingTemplate?'Baixando modelo…':'Baixar modelo semanal'}
               </button>
               <button onClick={() => setShowImport(true)} className="btn-primary">
                 <Upload className="h-4 w-4" /> Importar planilha
