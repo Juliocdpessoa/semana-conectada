@@ -18,7 +18,7 @@ test('evolution filters cascade locally, offer searchable multi selection and ke
  assert.match(ui,/setSpecialty\(event.target.value\);setCentersSelected\(\[\]\)/);
  assert.match(ui,/<ContinuousMultiFilter label="Centros de trabalho"/);
  assert.match(ui,/Limpar filtros do gráfico/);
- assert.match(ui,/queryKey: \["rs-weekly-evolution", userId, worksiteId, ids.join\("\|"\), local, excludeRepetitions\]/);
+ assert.match(ui,/queryKey: \["rs-weekly-evolution", userId, worksiteId, ids.join\("\|"\), local, excludeRepetitions, 'sap-v2'\]/);
  assert.match(ui,/staleTime: 300_000/);
 });
 test("evolution appears after the RS table and before memory and simulator", () => {

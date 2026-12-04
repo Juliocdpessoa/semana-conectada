@@ -29,7 +29,7 @@ test("accepts existing read shapes and enforces IDs, page sizes and source limit
       p_limit: 50,
     }),
   ).toThrow();
-  expect(Object.keys(RS_RPC_SCHEMAS)).toHaveLength(20);
+  expect(Object.keys(RS_RPC_SCHEMAS)).toHaveLength(21);
 });
 
 test('repetition reads require a boolean mode, valid week/local/version and reject actor or mutation parameters',()=>{
@@ -37,6 +37,9 @@ test('repetition reads require a boolean mode, valid week/local/version and reje
  expect(parseRsRpc('get_weekly_rs_repetitions',body)).toEqual(body);
  for(const bad of [{...body,p_exclude:'true'},{...body,actor_id:id},{...body,p_version:-1},{...body,p_local:'OTHER'},{...body,save:true}])expect(()=>parseRsRpc('get_weekly_rs_repetitions',bad)).toThrow();
  expect(parseRsRpc('get_monthly_rs_repetition_weeks',{p_worksite_id:id,p_week_ids:[id],p_local:null})).toEqual({p_worksite_id:id,p_week_ids:[id],p_local:null});
+ const details={p_week_id:id,p_confirmation:'123',p_version:null,p_offset:0,p_limit:50};
+ expect(parseRsRpc('get_rs_repetition_operational_details',details)).toEqual(details);
+ for(const bad of [{...details,p_limit:101},{...details,p_confirmation:'abc'},{...details,actor_id:id}])expect(()=>parseRsRpc('get_rs_repetition_operational_details',bad)).toThrow();
 });
 test("availability save preserves week, rows, filename and optimistic version", () => {
   const payload = {

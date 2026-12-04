@@ -98,18 +98,44 @@ BEGIN
    FROM history_sources h JOIN public.weekly_rs_closure_items i ON i.closure_id=h.closure_id AND i.kind='activity' AND i.evidence IS NOT NULL
    WHERE NOT EXISTS(SELECT 1 FROM official_history b WHERE b.week_id=h.week_id)
  ),
- occurrences AS MATERIALIZED (
+ program_occurrences AS MATERIALIZED (
   SELECT h->>'id' week_id,h->>'code' week_code,h->>'start_date' start_date,h->>'end_date' end_date,
    p.confirmation,sum(p.planned) planned
   FROM jsonb_array_elements(history) h JOIN prior_program p ON p.week_id=(h->>'id')::uuid
   WHERE p.confirmation IN (SELECT confirmation FROM keys)
   GROUP BY 1,2,3,4,5
+ ), history_sap_sources AS MATERIALIZED (
+  SELECT h,(h->>'id')::uuid week_id,(h->>'closure_id')::uuid closure_id,
+   CASE WHEN h->>'closure_id' IS NULL THEN (SELECT i.id FROM public.sap_confirmation_imports i
+    WHERE i.week_id=(h->>'id')::uuid AND i.worksite_id=w.worksite_id
+     AND EXISTS(SELECT 1 FROM public.sap_confirmation_rows s WHERE s.import_id=i.id AND s.worksite_id=w.worksite_id)
+    ORDER BY i.imported_at DESC,i.id DESC LIMIT 1) END source_id
+  FROM jsonb_array_elements(history) h
+ ), history_sap AS MATERIALIZED (
+  SELECT h.week_id,public.normalize_sap_identifier(s.confirmation) confirmation,s.actual_work actual
+  FROM history_sap_sources h JOIN public.sap_confirmation_rows s ON h.closure_id IS NULL AND s.import_id=h.source_id AND s.week_id=h.week_id AND s.worksite_id=w.worksite_id
+  WHERE s.has_confirmation AND s.actual_work>0
+  UNION ALL SELECT h.week_id,public.normalize_sap_identifier(i.payload->>'confirmation'),(i.payload->>'actual_work')::numeric
+  FROM history_sap_sources h JOIN public.weekly_rs_closure_items i ON i.closure_id=h.closure_id AND i.kind='sap'
+  WHERE coalesce((i.payload->>'has_confirmation')::boolean,false) AND (i.payload->>'actual_work')::numeric>0
+ ), history_actuals AS MATERIALIZED (
+  SELECT week_id,confirmation,sum(actual) actual FROM history_sap WHERE confirmation IN (SELECT confirmation FROM keys) GROUP BY 1,2
+ ), occurrences AS MATERIALIZED (
+  SELECT p.*,coalesce(a.actual,0) actual,
+   (h.source_id IS NOT NULL OR (h.closure_id IS NOT NULL AND EXISTS(SELECT 1 FROM public.weekly_rs_closure_items i WHERE i.closure_id=h.closure_id AND i.kind='sap_import'))) has_sap_source
+  FROM program_occurrences p JOIN history_sap_sources h ON h.week_id=p.week_id::uuid
+  LEFT JOIN history_actuals a ON a.week_id=h.week_id AND a.confirmation=p.confirmation
  ), repeated AS MATERIALIZED (
   SELECT confirmation,(array_agg(week_id ORDER BY start_date,end_date,week_id))[1] first_week_id,
    (array_agg(week_code ORDER BY start_date,end_date,week_id))[1] first_week_code,
-   jsonb_agg(jsonb_build_object('week_id',week_id,'week_code',week_code,'planned',planned) ORDER BY start_date,end_date,week_id) occurrences
+   (array_agg(week_id ORDER BY start_date,end_date,week_id) FILTER(WHERE actual>0))[1] first_sap_week_id,
+   (array_agg(week_code ORDER BY start_date,end_date,week_id) FILTER(WHERE actual>0))[1] first_sap_week_code,
+   count(*) FILTER(WHERE actual>0) sap_week_count,
+   coalesce(max(actual) FILTER(WHERE week_id=w.id::text),0) current_actual,
+   jsonb_agg(jsonb_build_object('week_id',week_id,'week_code',week_code,'planned',planned,'actual',actual,'has_sap_source',has_sap_source) ORDER BY start_date,end_date,week_id) occurrences
   FROM occurrences GROUP BY confirmation HAVING count(*)>1
- ), removed AS MATERIALIZED (SELECT p.r FROM current_program p JOIN repeated x ON x.confirmation=p.confirmation WHERE x.first_week_id<>w.id::text),
+ ), removed AS MATERIALIZED (SELECT p.r FROM current_program p JOIN repeated x ON x.confirmation=p.confirmation
+  WHERE x.sap_week_count>1 AND x.current_actual>0 AND x.first_sap_week_id<>w.id::text),
  available AS MATERIALIZED (SELECT public.rs_program_center(r->>'center') center,min(r->>'specialty') specialty,
   CASE WHEN count(DISTINCT upper(btrim(r->>'local')))=1 THEN min(upper(btrim(r->>'local'))) END local
   FROM jsonb_array_elements(coalesce(d->'availability'->'rows','[]')) r GROUP BY 1),
@@ -142,11 +168,13 @@ BEGIN
  ), plan_removal AS (SELECT public.rs_program_center(r->>'center') center,r->>'local' local,sum((r->>'planned_hh')::numeric) planned FROM removed WHERE selected_local IS NULL OR r->>'local'=selected_local GROUP BY 1,2),
  deltas AS (SELECT coalesce(p.center,s.center) center,coalesce(p.local,s.local) local,coalesce(p.planned,0) programmed,coalesce(s.completed,0) completed,coalesce(s.credited,0) "completedForRs",coalesce(s.immediate,0) immediate FROM plan_removal p FULL JOIN sap_removal s USING(center,local)),
  details AS (
-  SELECT x.confirmation,x.first_week_code,x.first_week_id,x.occurrences,min(r->>'order_number') order_number,min(r->>'operation') operation,
+  SELECT x.confirmation,x.first_week_code,x.first_week_id,x.first_sap_week_id,x.first_sap_week_code,x.sap_week_count,
+   (x.sap_week_count>1 AND x.current_actual>0 AND x.first_sap_week_id<>w.id::text) eligible_for_exclusion,
+   x.occurrences,min(r->>'order_number') order_number,min(r->>'operation') operation,
    string_agg(DISTINCT nullif(r->>'description',''),' · ') description,string_agg(DISTINCT r->>'center',', ') centers,
    coalesce(sum((r->>'planned_hh')::numeric),0) planned_hh
   FROM repeated x JOIN current_program p ON p.confirmation=x.confirmation
-  WHERE selected_local IS NULL OR p.r->>'local'=selected_local GROUP BY 1,2,3,4
+  WHERE selected_local IS NULL OR p.r->>'local'=selected_local GROUP BY 1,2,3,4,5,6,7,8
  ) SELECT coalesce((SELECT jsonb_agg(to_jsonb(x)) FROM deltas x),'[]'),coalesce((SELECT jsonb_agg(to_jsonb(x) ORDER BY confirmation) FROM details x),'[]') INTO adjustments,detail;
  IF p_exclude THEN
   SELECT coalesce(jsonb_agg(r||jsonb_build_object('programmed',(r->>'programmed')::numeric-coalesce(x.programmed,0),
@@ -161,10 +189,35 @@ BEGIN
   calc:=public.rs_archive_calculation(d,selected_local);
   IF coalesce((d->>'isFrozen')::boolean,false) THEN d:=d||jsonb_build_object('frozenCalculation',calc); END IF;
  END IF;
- RETURN d||jsonb_build_object('repetitions',jsonb_build_object('excluded',p_exclude,'rows',detail,'adjustments',adjustments,'rule','first-week-within-worksite-v1'));
+ RETURN d||jsonb_build_object('repetitions',jsonb_build_object('excluded',p_exclude,'rows',detail,'adjustments',adjustments,'rule','first-sap-confirmed-week-v2'));
 END $$;
 REVOKE ALL ON FUNCTION public.get_weekly_rs_repetitions(uuid,text,integer,boolean) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.get_weekly_rs_repetitions(uuid,text,integer,boolean) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.get_rs_repetition_operational_details(p_week_id uuid,p_confirmation text,p_version integer DEFAULT NULL,p_offset integer DEFAULT 0,p_limit integer DEFAULT 50)
+RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=public AS $$
+DECLARE w public.weeks%ROWTYPE; cid uuid; result jsonb; key text:=public.normalize_sap_identifier(p_confirmation);
+BEGIN
+ SELECT * INTO w FROM public.weeks WHERE id=p_week_id;
+ IF NOT FOUND OR NOT coalesce(public.can_access_sap(auth.uid()),false) OR NOT coalesce(public.can_access_worksite(auth.uid(),w.worksite_id),false) THEN RAISE EXCEPTION 'Sem acesso aos registros desta obra'; END IF;
+ IF key IS NULL OR key !~ '^[0-9]{1,32}$' OR p_offset IS NULL OR p_offset<0 OR p_limit IS NULL OR p_limit NOT BETWEEN 1 AND 100 THEN RAISE EXCEPTION 'Confirmação ou paginação inválida'; END IF;
+ IF p_version IS NOT NULL OR w.sap_closure_status='closed' THEN
+  SELECT id INTO cid FROM public.weekly_rs_closures WHERE week_id=w.id AND worksite_id=w.worksite_id AND (p_version IS NULL OR version=p_version) ORDER BY version DESC LIMIT 1;
+  IF cid IS NULL THEN RAISE EXCEPTION 'Fechamento não encontrado para os detalhes'; END IF;
+ END IF;
+ WITH raw AS MATERIALIZED (
+  SELECT to_jsonb(a) payload FROM public.activities a WHERE cid IS NULL AND a.week_id=w.id AND a.worksite_id=w.worksite_id AND NOT a.is_immediate
+  UNION ALL SELECT payload FROM public.weekly_rs_closure_items WHERE closure_id=cid AND kind='activity' AND NOT coalesce((payload->>'is_immediate')::boolean,false)
+ ), filtered AS MATERIALIZED (
+  SELECT payload->>'id' id,payload->>'scheduled_date' scheduled_date,payload->>'status' status,payload->>'observation' observation,
+   payload->>'description' description,payload->>'order_number' order_number,payload->'planning_data'->>'Op' operation
+  FROM raw WHERE public.normalize_sap_identifier(coalesce(payload->'planning_data'->>'Confirmação',payload->'planning_data'->>'Confirmacao'))=key
+ ), page AS (SELECT * FROM filtered ORDER BY scheduled_date NULLS LAST,id LIMIT p_limit OFFSET p_offset)
+ SELECT jsonb_build_object('total',(SELECT count(*) FROM filtered),'rows',coalesce((SELECT jsonb_agg(to_jsonb(p) ORDER BY scheduled_date NULLS LAST,id) FROM page p),'[]'),'archived',cid IS NOT NULL) INTO result;
+ RETURN result;
+END $$;
+REVOKE ALL ON FUNCTION public.get_rs_repetition_operational_details(uuid,text,integer,integer,integer) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.get_rs_repetition_operational_details(uuid,text,integer,integer,integer) TO authenticated;
 
 -- Clone the validated monthly consolidator, changing only its per-week input.
 DO $$ DECLARE definition text; BEGIN

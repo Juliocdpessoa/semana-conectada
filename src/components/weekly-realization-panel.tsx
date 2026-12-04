@@ -320,7 +320,7 @@ export function WeeklyRealizationPanel({
             </label>
             <label className="flex cursor-pointer items-center gap-2 text-xs">
               <input type="checkbox" checked={excludeRepetitions} onChange={event=>setExcludeRepetitions(event.target.checked)}/>
-              Desconsiderar confirmações repetidas
+              Desconsiderar repetições com apropriação SAP
             </label>
             </div>
           )}
@@ -404,7 +404,7 @@ function SelectedWeeksResults({
     return () => clearTimeout(timer);
   }, [signature]);
   const query = useQuery({
-    queryKey: ["selected-weeks-rs", userId, worksiteId, settled, local, excludeRepetitions],
+    queryKey: ["selected-weeks-rs", userId, worksiteId, settled, local, excludeRepetitions, 'sap-v2'],
     enabled: settled === signature,
     staleTime: 30_000,
     refetchOnWindowFocus: false,
@@ -564,7 +564,7 @@ function WeeklyResults({
   const qc = useQueryClient();
   const [version, setVersion] = useState<number | null>(null);
   const data = useQuery({
-    queryKey: ["weekly-rs", userId, worksiteId, week.id, mode, local, version, excludeRepetitions],
+    queryKey: ["weekly-rs", userId, worksiteId, week.id, mode, local, version, excludeRepetitions, 'sap-v2'],
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc(
         mode === "availability" ? "get_weekly_realization" : excludeRepetitions ? "get_weekly_rs_repetitions" : "get_weekly_rs_report",
@@ -803,7 +803,7 @@ function RsContent({
     : Math.min(totals.programmed, totals.available);
   return (
     <div className="space-y-4">
-      {comparison && <p role="status" className="rounded-md border border-primary/30 bg-primary/5 p-3 text-xs">Cálculo sem confirmações repetidas de semanas anteriores. A primeira semana da mesma obra é preservada. Disponibilidade HH e fechamentos originais não foram alterados. Detalhamentos operacionais permanecem como evidência original.</p>}
+      {comparison && <p role="status" className="rounded-md border border-primary/30 bg-primary/5 p-3 text-xs">Cálculo sem duplicidades com apropriação SAP positiva em mais de uma semana programada. A primeira semana com apropriação é preservada; repetir apenas a programação não exclui a confirmação. Disponibilidade HH e fechamentos originais não foram alterados. Status e observações são evidência operacional, não critério de exclusão.</p>}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>
           {data.consolidated

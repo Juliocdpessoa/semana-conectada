@@ -75,7 +75,7 @@ export function RsWeeklyEvolution({
   const window = evolutionWindow(weeks, page);
   const ids = window.weeks.map((week) => week.id);
   const query = useQuery({
-    queryKey: ["rs-weekly-evolution", userId, worksiteId, ids.join("|"), local, excludeRepetitions],
+    queryKey: ["rs-weekly-evolution", userId, worksiteId, ids.join("|"), local, excludeRepetitions, 'sap-v2'],
     enabled: visible && ids.length > 0,
     staleTime: 300_000,
     refetchOnWindowFocus: false,

@@ -10,7 +10,7 @@ test('comparison is opt-in, included in each query identity, and does not replac
  assert.match(source,/excludeRepetitions \? "get_weekly_rs_repetitions" : "get_weekly_rs_report"/);
  assert.match(source,/excludeRepetitions \? "get_monthly_rs_repetition_weeks" : "get_monthly_rs_weeks"/);
  assert.match(source,/excludeRepetitions \? <p[\s\S]*?fechamento[\s\S]*?: <WeeklyRsArchive/);
- assert.match(read('src/components/rs-weekly-evolution.tsx'),/local, excludeRepetitions\]/);
+ assert.match(read('src/components/rs-weekly-evolution.tsx'),/local, excludeRepetitions, 'sap-v2'\]/);
 });
 test('conference is lazy, user/worksite scoped, searchable and contains bounded description plus full detail',()=>{
  const source=read('src/components/rs-repetitions.tsx');
@@ -23,6 +23,16 @@ test('new SQL is read-only on business records and all public reads enforce SAP 
  assert.doesNotMatch(sql,/\b(INSERT INTO|UPDATE public\.|DELETE FROM|TRUNCATE)\b/i);
  assert.match(sql,/can_access_sap\(auth.uid\(\)\)/);assert.match(sql,/can_access_worksite\(auth.uid\(\),w.worksite_id\)/);
  assert.match(sql,/REVOKE ALL ON FUNCTION public.rs_repetition_program\(uuid,uuid\) FROM PUBLIC,anon,authenticated/);
- assert.match(sql,/h.worksite_id=w.worksite_id/);assert.match(sql,/first-week-within-worksite-v1/);
+ assert.match(sql,/h.worksite_id=w.worksite_id/);assert.match(sql,/first-sap-confirmed-week-v2/);
  assert.match(sql,/history_sources AS MATERIALIZED/);assert.match(sql,/Historical comparison needs only confirmation and HH/);
+});
+test('only positive confirmed SAP in multiple programmed weeks makes a later week removable; operational status is evidence only',()=>{
+ const sql=read('docs/sql/rs-week-repetitions.sql');
+ assert.match(sql,/x.sap_week_count>1 AND x.current_actual>0 AND x.first_sap_week_id<>w.id::text/);
+ assert.match(sql,/s.has_confirmation AND s.actual_work>0/);
+ const component=read('src/components/rs-repetition-operational-details.tsx');
+ assert.match(component,/enabled:open/);assert.match(component,/p_limit:50/);
+ assert.match(component,/task.status/);assert.match(component,/task.observation/);
+ assert.match(component,/userId,worksiteId,weekId,confirmation,version,offset/);
+ assert.doesNotMatch(component,/\.insert\(|\.update\(/);
 });
