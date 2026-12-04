@@ -12,10 +12,11 @@ test('comparison is opt-in, included in each query identity, and does not replac
  assert.match(source,/excludeRepetitions \? <p[\s\S]*?fechamento[\s\S]*?: <WeeklyRsArchive/);
  assert.match(read('src/components/rs-weekly-evolution.tsx'),/local, excludeRepetitions, 'sap-v2'\]/);
 });
-test('conference is viewport lazy, user/worksite scoped, flat and searchable with bounded cells',()=>{
+test('conference has only one outer disclosure, lazy loading and a flat searchable table',()=>{
  const source=read('src/components/rs-repetitions.tsx');
- assert.match(source,/enabled:visible/);assert.match(source,/userId,worksiteId,ids,local,version/);
- assert.match(source,/line-clamp-3/);assert.doesNotMatch(source,/<details|Ver ocorrências/);assert.match(source,/Descrição da tarefa/);
+ assert.match(source,/enabled:open/);assert.match(source,/userId,worksiteId,ids,local,version/);
+ assert.equal((source.match(/<details/g)||[]).length,1);assert.equal((source.match(/<summary/g)||[]).length,1);
+ assert.match(source,/line-clamp-3/);assert.doesNotMatch(source,/Ver ocorrências/);assert.match(source,/Descrição da tarefa/);
  assert.match(source,/Status operacional/);assert.match(source,/o.status/);assert.match(source,/o.observation/);
  assert.match(source,/slice\(currentPage\*PAGE_SIZE/);assert.match(source,/rows.reduce/);
  assert.doesNotMatch(source,/get_weekly_rs_repetitions|get_rs_repetition_operational_details/);
