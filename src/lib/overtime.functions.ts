@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/lib/password-auth";
+import { requireSubmissionAuth } from "@/lib/submission-auth";
 import { z } from "zod";
 
 export type OvertimeRow = {
@@ -717,7 +718,7 @@ const createSchema = z
   });
 
 export const createOvertimeRequest = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSubmissionAuth, requireSupabaseAuth])
   .validator((data: unknown) => createSchema.parse(data))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
