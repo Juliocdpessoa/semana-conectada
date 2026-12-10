@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/lib/password-auth";
 import { requireSubmissionAuth } from "@/lib/submission-auth";
+import { overtimeEditPatch } from "@/lib/overtime-edit-policy";
 import { z } from "zod";
 
 export type OvertimeRow = {
@@ -1196,7 +1197,7 @@ async function loadEditableOvertimeRequest(
 }
 
 export const updateOvertimeRequest = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSubmissionAuth, requireSupabaseAuth])
   .validator((data: unknown) => updateOvertimeSchema.parse(data))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
@@ -1216,22 +1217,7 @@ export const updateOvertimeRequest = createServerFn({ method: "POST" })
     }
     const { data: updated, error } = await db
       .from("overtime_requests")
-      .update(access.request.source_type === "scale_change" ? {
-        pt_number: data.pt_number?.toUpperCase() === "NA" ? "NA" : data.pt_number || null,
-        pt_updated_by: userId,
-        version: data.expectedVersion + 1,
-      } : {
-        ...(data.pt_number !== undefined ? { pt_number: data.pt_number?.toUpperCase() === "NA" ? "NA" : data.pt_number || null, pt_updated_by: userId } : {}),
-        overtime_date: data.overtime_date,
-        entry_time: data.entry_time,
-        departure_time: data.departure_time,
-        needs_snack: data.needs_snack,
-        needs_transport: data.needs_transport,
-        order_number: data.order_number || null,
-        service_description: data.service_description,
-        justification: data.justification,
-        version: data.expectedVersion + 1,
-      })
+      .update(overtimeEditPatch(data, access.request.source_type, userId, info.isMeasurementControl || info.isAdmin))
       .eq("id", data.id)
       .eq("worksite_id", info.worksiteId)
       .eq("version", data.expectedVersion)

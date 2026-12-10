@@ -3228,6 +3228,9 @@ function EditOvertimeRequestModal({
   onSaved: () => void;
 }) {
   const call = useServerFn(updateOvertimeRequest);
+  const { session } = Route.useRouteContext();
+  const editRoles = session.roles.length ? session.roles : session.role ? [session.role] : [];
+  const canEditScaleDetails = editRoles.includes("measurement_control") || editRoles.includes("admin");
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     pt_number: row.pt_number ?? "",
@@ -3262,7 +3265,7 @@ function EditOvertimeRequestModal({
           departure_time: form.departure_time,
           needs_snack: form.needs_snack,
           needs_transport: form.needs_transport,
-          order_number: row.source_type === "scale_change" ? null : form.order_number.trim() || null,
+          order_number: row.source_type === "scale_change" && !canEditScaleDetails ? null : form.order_number.trim() || null,
           service_description: form.service_description.trim(),
           justification: form.justification.trim(),
         },
@@ -3280,10 +3283,12 @@ function EditOvertimeRequestModal({
   }
 
   if (row.source_type === "scale_change") return (
-    <Modal title="Editar Nº PT · Mudança de Escala" onClose={onClose}>
-      <p className="mb-3 text-xs text-muted-foreground">Somente a PT será alterada. Dados da escala e aprovação serão preservados.</p>
+    <Modal title={canEditScaleDetails ? "Editar informações · Mudança de Escala" : "Editar Nº PT · Mudança de Escala"} onClose={onClose} closeOnBackdropClick={false}>
+      <p className="mb-3 text-xs text-muted-foreground">{canEditScaleDetails ? "Edite ordem, PT, serviço e justificativa. Datas, horários, transporte, lanche e aprovação serão preservados." : "Somente a PT será alterada. Dados da escala e aprovação serão preservados."}</p>
+      {canEditScaleDetails && <Field label="Número da ordem"><input inputMode="numeric" maxLength={10} pattern="[0-9]{10}" className="input-base mb-3" value={form.order_number} onChange={e=>setForm(v=>({...v,order_number:e.target.value.replace(/[^0-9]/g,"").slice(0,10)}))}/></Field>}
       <Field label="Nº PT"><input className="input-base" maxLength={8} value={form.pt_number} onChange={e=>{const value=e.target.value.toUpperCase();if(/^(?:[0-9]{0,8}|N|NA|A|AT|ATR|ATRE)$/.test(value))setForm(v=>({...v,pt_number:value}));}} /></Field>
-      <button className="btn-primary mt-3" disabled={saving} onClick={save}>{saving?"Salvando…":"Salvar PT"}</button>
+      {canEditScaleDetails && <div className="mt-3 space-y-3"><Field label="Serviço / atividade" required><textarea className="input-base w-full" rows={3} maxLength={1000} value={form.service_description} onChange={e=>setForm(v=>({...v,service_description:e.target.value}))}/></Field><Field label="Justificativa" required><textarea className="input-base w-full" rows={3} maxLength={1000} value={form.justification} onChange={e=>setForm(v=>({...v,justification:e.target.value}))}/></Field></div>}
+      <button className="btn-primary mt-3" disabled={saving} onClick={save}>{saving?"Salvando…":canEditScaleDetails?"Salvar alterações":"Salvar PT"}</button>
     </Modal>
   );
   return (
