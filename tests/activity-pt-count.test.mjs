@@ -43,6 +43,8 @@ test('counter is fixed RLS read, RPBC-only, shares all filters/invalidation and 
  assert.match(ui,/ptCount.isError \? "Indisponível"/);assert.doesNotMatch(ui,/ptCount.data\?\.count\s*\?\?\s*0/);
  assert.match(ui,/label="Quantidade de PT's" tone="softGreen"/);
  assert.ok(ui.includes('className="min-w-0 [&>.surface-card]:h-full"'));
+ assert.match(ui,/icon=\{<img src="\/pt-card-icon-v1.webp" alt="" aria-hidden="true" width=\{24\} height=\{24\}/);
+ assert.ok(readFileSync(new URL('../public/pt-card-icon-v1.webp',import.meta.url)).length<10000,'PT icon must stay lightweight');
  const css=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8');
  assert.match(css,/\.kpi-card-soft-green\s*\{\s*background: #edf8ee;/);assert.match(css,/\.dark \.kpi-card-soft-green/);
 });

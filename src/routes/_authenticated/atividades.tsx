@@ -2751,7 +2751,7 @@ function WeeklyActivitiesPage() {
           />
         </button>
         {isRpbc && <div className="min-w-0 [&>.surface-card]:h-full" title="PTs únicas em todas as atividades dos filtros, não apenas nesta página. Números repetidos contam uma vez; branco, NA e ATRE não contam.">
-          <KpiCard label="Quantidade de PT's" tone="softGreen" value={ptCount.isError ? "Indisponível" : ptCount.isPending ? "…" : ptCount.data.count} icon={<ListChecks className="h-3.5 w-3.5" />} />
+          <KpiCard label="Quantidade de PT's" tone="softGreen" value={ptCount.isError ? "Indisponível" : ptCount.isPending ? "…" : ptCount.data.count} icon={<img src="/pt-card-icon-v1.webp" alt="" aria-hidden="true" width={24} height={24} className="h-6 w-6 object-contain" />} />
           {ptCount.isError && <button type="button" className="mt-1 text-xs text-primary underline" onClick={()=>void ptCount.refetch()}>Tentar novamente</button>}
         </div>}
         <KpiCard
