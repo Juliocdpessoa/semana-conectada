@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {normalizedActivityPt,countActivityPts,matchesActivityPtFilters} from '../src/lib/activity-pt-count.ts';
+import {normalizedActivityPt,countActivityPts,matchesActivityPtFilters,activityPtProjection,activityPtStatuses} from '../src/lib/activity-pt-count.ts';
 const task=(id,extra={})=>({id,pt_number:'22605123',status:'EXECUTADO',release_type:'PT',pt_color:'yellow',pbs:'13,16',area:'TUT',specialty:'CALD',scheduled_date:'2026-12-07',is_immediate:false,order_number:'2029662696',note_number:'123',description:'Pintura tubulação',reported_by_name:'Encarregado',planning_data:{'Gerência':'TUT','Localização':'Área A',CenTrab:'CALD','Gr pl':'ABC','Área op':'50',Op:'359',Subop:'10'},...extra});
 test('same PT in operations 359 and 522 on Dec 7 counts once, not once per task/date/status',()=>{
  const a=task('a'),b=task('b',{planning_data:{...task('x').planning_data,Op:'522'}}),c=task('c',{scheduled_date:'2026-12-08',status:'CANCELADA'});
@@ -36,7 +36,7 @@ test('counter is fixed RLS read, RPBC-only, shares all filters/invalidation and 
  const server=readFileSync(new URL('../src/lib/activity-pt-count.functions.ts',import.meta.url),'utf8');
  assert.match(server,/requireSupabaseAuth/);assert.match(server,/context.supabase/);assert.match(server,/can_access_worksite/);assert.match(server,/can_view_activity_sap/);
  assert.match(server,/eq\('worksite_id',week.worksite_id\)/);assert.match(server,/range\(offset,offset\+999\)/);
- assert.doesNotMatch(server,/supabaseAdmin|\.insert\(|\.update\(|get_weekly_rs_report/);assert.match(server,/return \{count:countActivityPts/);
+ assert.doesNotMatch(server,/supabaseAdmin|\.insert\(|\.update\(|get_weekly_rs_report/);assert.match(server,/return \{count:unique.size\}/);
  const ui=readFileSync(new URL('../src/routes/_authenticated/atividades.tsx',import.meta.url),'utf8');
  assert.ok(ui.indexOf('label="Quantidade de PT\'s"')>ui.indexOf('label="Canceladas"'));assert.ok(ui.indexOf('label="Quantidade de PT\'s"')<ui.indexOf('label="HH programado"'));
  assert.match(ui,/'unique-pt-count', serverActivityFilters, session.userId, session.worksiteId/);assert.match(ui,/filters:serverActivityFilters/);
@@ -45,4 +45,34 @@ test('counter is fixed RLS read, RPBC-only, shares all filters/invalidation and 
  assert.ok(ui.includes('className="min-w-0 [&>.surface-card]:h-full"'));
  const css=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8');
  assert.match(css,/\.kpi-card-soft-green\s*\{\s*background: #edf8ee;/);assert.match(css,/\.dark \.kpi-card-soft-green/);
+});
+
+test('minimal PT projections preserve all filter results without fetching unused planning payload',()=>{
+ assert.equal(activityPtProjection({}),'id,pt_number');
+ assert.equal(activityPtProjection({dates:['2026-12-07']}),'id,pt_number,scheduled_date');
+ assert.ok(!activityPtProjection({statuses:['EXECUTADO'],ptColors:['white']}).includes('planning_data'));
+ const rows=[task('a'),task('b',{pt_number:'22605124',status:'CANCELADA',release_type:'ATRE'}),task('c',{release_type:'PTT',pt_color:null,planning_data:{}})];
+ const filters=[{}, {dates:['2026-12-07']},{statuses:['__PENDING_REPORT__','EXECUTADO']},
+  {releaseTypes:['PT']},{releaseTypes:['__EMPTY__']},{ptColors:['white']},{areas:['TUT']},
+  {locations:['Área A']},{workCenters:['CALD']},{planningGroups:['ABC']},{gers:['TE']},
+  {origins:['programmed']},{search:'359'},{confinedSpace:'yes'},
+  {reprogrammedAfterExecution:'yes'},{sapStatuses:['SAP'],sapStatusById:{a:'SAP'}}];
+ for(const f of filters){
+  const names=activityPtProjection(f).split(',');
+  const projected=rows.map(row=>Object.fromEntries(names.map(name=>[name,row[name]])));
+  for(const sap of [false,true])assert.equal(countActivityPts(projected,f,new Set(['a']),sap),countActivityPts(rows,f,new Set(['a']),sap),JSON.stringify(f));
+ }
+ assert.deepEqual(activityPtStatuses(['EXECUTADO','__PENDING_REPORT__','EXECUTADO']),['EXECUTADO','Sem apontamento','AGUARDANDO PRÉ-EMISSÃO DE PT','PT EM ASSINATURA','PT ENVIADA P/ CAMPO']);
+});
+
+test('PT reads push safe filters to RLS query and stream a distinct set across pages',()=>{
+ const server=readFileSync(new URL('../src/lib/activity-pt-count.functions.ts',import.meta.url),'utf8');
+ assert.match(server,/select\(projection\)/);
+ assert.match(server,/\.not\('pt_number','is',null\)/);
+ assert.match(server,/query\.in\('scheduled_date',data.filters.dates\)/);
+ assert.match(server,/query\.in\('status',statuses\)/);
+ assert.match(server,/!data.filters.releaseTypes.includes\('__EMPTY__'\)/);
+ assert.match(server,/Promise\.all/);
+ assert.match(server,/data.filters.sapStatuses\?\.length \? read/);
+ assert.doesNotMatch(server,/rows\.push/);
 });

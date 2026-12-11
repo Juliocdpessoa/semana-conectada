@@ -1,5 +1,25 @@
 export type PtCountFilters={search?:string;statuses?:string[];releaseTypes?:string[];ptColors?:string[];areas?:string[];locations?:string[];workCenters?:string[];planningGroups?:string[];gers?:string[];dates?:string[];origins?:string[];sapStatuses?:string[];sapStatusById?:Record<string,string>;confinedSpace?:string;reprogrammedAfterExecution?:string};
 type Row=Record<string,any>;
+/** Fetch only what the active filters inspect; never load the weekly planning
+ * payload or long descriptions just to count PTs without those filters. */
+export function activityPtProjection(f:PtCountFilters):string{
+ const columns=new Set(['id','pt_number']);
+ const add=(...names:string[])=>names.forEach(name=>columns.add(name));
+ if(f.statuses?.length)add('status');
+ if(f.releaseTypes?.length||f.ptColors?.length)add('release_type');
+ if(f.ptColors?.length)add('pt_color');
+ if(f.confinedSpace==='yes'||f.confinedSpace==='no')add('pbs');
+ if(f.dates?.length)add('scheduled_date');
+ if(f.origins?.length)add('is_immediate');
+ if(f.areas?.length)add('area','planning_data');
+ if(f.locations?.length||f.workCenters?.length||f.planningGroups?.length||f.gers?.length)add('planning_data');
+ if(f.search?.trim())add('order_number','note_number','description','area','specialty','reported_by_name','planning_data');
+ return [...columns].join(',');
+}
+export function activityPtStatuses(values:string[]|undefined):string[]{
+ return [...new Set((values??[]).flatMap(s=>s==='__PENDING_REPORT__'
+  ?['Sem apontamento','AGUARDANDO PRÉ-EMISSÃO DE PT','PT EM ASSINATURA','PT ENVIADA P/ CAMPO']: [s]))];
+}
 const text=(v:unknown)=>String(v??'');
 const trimmed=(v:unknown)=>text(v).trim();
 const upper=(v:unknown)=>trimmed(v).toUpperCase();
