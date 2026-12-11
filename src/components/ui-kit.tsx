@@ -54,7 +54,7 @@ export function KpiCard({
   value: ReactNode;
   hint?: ReactNode;
   icon?: ReactNode;
-  tone?: "default" | "success" | "warning" | "destructive" | "primary";
+  tone?: "default" | "success" | "warning" | "destructive" | "primary" | "neutral";
 }) {
   const iconTone = {
     default: "text-muted-foreground bg-muted",
@@ -62,10 +62,11 @@ export function KpiCard({
     warning: "text-warning-foreground bg-warning/15",
     destructive: "text-destructive bg-destructive/10",
     primary: "text-primary bg-primary/10",
+    neutral: "text-slate-600 bg-slate-200 dark:text-slate-200 dark:bg-slate-600/40",
   }[tone];
 
   return (
-    <div className="surface-card px-3.5 py-3">
+    <div className={cn("surface-card px-3.5 py-3", tone === "neutral" && "kpi-card-neutral")}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="truncate text-[11px] font-medium uppercase tracking-wide text-muted-foreground">

@@ -22,6 +22,7 @@ import {getActivityRevision} from '@/lib/realtime-recovery.functions';
 import {importActivitySap} from '@/lib/sap-import.functions';
 import {sapImportUnconfirmedMessage} from '@/lib/sap-import-policy';
 import { performanceOperation } from '@/lib/performance-policy';
+import {getActivityPtCount} from '@/lib/activity-pt-count.functions';
 import {
   updateActivity,
   bulkUpdateActivities,
@@ -1459,6 +1460,16 @@ function WeeklyActivitiesPage() {
       previousQuery?.queryKey[1] === activeWeek.data?.id ? previous : undefined,
   });
 
+  const isRpbc = session.worksiteId === '52504243-0000-4000-8000-000000000001';
+  const ptCount = useQuery({
+    queryKey: ['activities', activeWeek.data?.id, 'unique-pt-count', serverActivityFilters, session.userId, session.worksiteId],
+    enabled: isRpbc && Boolean(activeWeek.data?.id),
+    queryFn: ({signal}) => getActivityPtCount({data:{weekId:activeWeek.data!.id,filters:serverActivityFilters},signal}),
+    staleTime: 30_000,
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
+
   const dateEditSettings = useQuery({
     queryKey: ["activity-date-edit-settings"],
     enabled: canLoadDateEditSettings,
@@ -2662,7 +2673,7 @@ function WeeklyActivitiesPage() {
       )}
 
       {/* KPIs */}
-      <section className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
+      <section className={cn("mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4", isRpbc ? "xl:grid-cols-8" : "xl:grid-cols-7")}>
         <button
           type="button"
           onClick={() => toggleKpiStatus("")}
@@ -2739,6 +2750,10 @@ function WeeklyActivitiesPage() {
             icon={<X className="h-3.5 w-3.5" />}
           />
         </button>
+        {isRpbc && <div title="PTs únicas em todas as atividades dos filtros, não apenas nesta página. Números repetidos contam uma vez; branco, NA e ATRE não contam.">
+          <KpiCard label="Quantidade de PT's" tone="neutral" value={ptCount.isError ? "Indisponível" : ptCount.isPending ? "…" : ptCount.data.count} icon={<ListChecks className="h-3.5 w-3.5" />} />
+          {ptCount.isError && <button type="button" className="mt-1 text-xs text-primary underline" onClick={()=>void ptCount.refetch()}>Tentar novamente</button>}
+        </div>}
         <KpiCard
           label="HH programado"
           value={formatActivityHours(kpis.hours)}
