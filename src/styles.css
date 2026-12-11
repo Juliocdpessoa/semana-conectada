@@ -380,13 +380,13 @@
   background: color-mix(in oklab, var(--color-success) 88%, black);
 }
 
-.kpi-card-neutral {
-  background: #f0f1f2;
-  border-color: #d6d9dd;
+.kpi-card-soft-green {
+  background: #edf8ee;
+  border-color: #c6e3c9;
 }
-.dark .kpi-card-neutral {
-  background: #28313b;
-  border-color: #46515e;
+.dark .kpi-card-soft-green {
+  background: #203b2a;
+  border-color: #3d6247;
 }
 
 @utility row-zebra {

@@ -41,7 +41,8 @@ test('counter is fixed RLS read, RPBC-only, shares all filters/invalidation and 
  assert.ok(ui.indexOf('label="Quantidade de PT\'s"')>ui.indexOf('label="Canceladas"'));assert.ok(ui.indexOf('label="Quantidade de PT\'s"')<ui.indexOf('label="HH programado"'));
  assert.match(ui,/'unique-pt-count', serverActivityFilters, session.userId, session.worksiteId/);assert.match(ui,/filters:serverActivityFilters/);
  assert.match(ui,/ptCount.isError \? "Indisponível"/);assert.doesNotMatch(ui,/ptCount.data\?\.count\s*\?\?\s*0/);
- assert.match(ui,/label="Quantidade de PT's" tone="neutral"/);
+ assert.match(ui,/label="Quantidade de PT's" tone="softGreen"/);
+ assert.ok(ui.includes('className="min-w-0 [&>.surface-card]:h-full"'));
  const css=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8');
- assert.match(css,/\.kpi-card-neutral\s*\{\s*background: #f0f1f2;/);assert.match(css,/\.dark \.kpi-card-neutral/);
+ assert.match(css,/\.kpi-card-soft-green\s*\{\s*background: #edf8ee;/);assert.match(css,/\.dark \.kpi-card-soft-green/);
 });
