@@ -1,0 +1,4279 @@
+{
+  "date": "2026-12-13",
+  "purpose": "Read-only current production baseline. Does not attest historical SQL files were executed.",
+  "appliedLedger": [
+    {
+      "created_at": 1789730835375,
+      "hash": "9e0654f3f03bc54922fce0f0cba8240cb09129af418c1c5c1797c149544a64e3",
+      "id": 1
+    },
+    {
+      "created_at": 1789739765074,
+      "hash": "2c9b3439e75177ca2b81f34ccd2a1aad29c1a3fc605d13ed52a4f5b5b99c1810",
+      "id": 2
+    },
+    {
+      "created_at": 1789748306195,
+      "hash": "88541550b8d7b2f641c0fc8bc578fb69b5bb021ed42c42a534129baa6b5222e1",
+      "id": 3
+    },
+    {
+      "created_at": 1789748698662,
+      "hash": "0dcb82d83d8bd17a1966eb59c59c59ad4b6a9cdeeafacc2435c0f67730a4e6d1",
+      "id": 4
+    },
+    {
+      "created_at": 1789748728210,
+      "hash": "4c360f4d2ebc91b51463fa39465e9f3f9ccc026a1d54a78ba550a551595c5b48",
+      "id": 5
+    },
+    {
+      "created_at": 1789748833231,
+      "hash": "226a0bf049c0c418a109959e40c405abb3a8eecae209953d65f1d44d038f21fe",
+      "id": 6
+    },
+    {
+      "created_at": 1789749242889,
+      "hash": "46c37206b57c45a6bc1191118ab1e8b532fe736f609e03baf261f3a76f8095d3",
+      "id": 7
+    }
+  ],
+  "functionFingerprints": [
+    {
+      "arguments": "p_week_id uuid",
+      "definition_hash": "18145572b0765dc158117cfcc9bfbbf2",
+      "proname": "activate_operational_week",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid",
+      "definition_hash": "92939c336098aebb97cb7d3a2ab84301",
+      "proname": "activity_sap_earned",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid",
+      "definition_hash": "659e9a779e1af232c7b476df622223bc",
+      "proname": "assert_sap_closure_admin",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "4e8cfff014d2d9790771f3da2eac584b",
+      "proname": "audit_capacity_journey",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "90beb89fbe9a8de8d18e3820fb4d9043",
+      "proname": "audit_executed_reprogramming",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "332e44c1442cdcb90106787eff36abe8",
+      "proname": "audit_overtime_pt",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "31c99439cbe1599e3d542ed2419802fe",
+      "proname": "audit_password_reset_transition",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_year integer",
+      "definition_hash": "50da6d2db9bb6cdb5ad93ca58e58c465",
+      "proname": "brazil_easter_date",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_rows jsonb",
+      "definition_hash": "fc9a33a1f39a2a6ca7f7c4565399e357",
+      "proname": "bulk_update_activity_planning_fields",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_ids uuid[], p_status text, p_justification text, p_observation text, p_linked_ids uuid[]",
+      "definition_hash": "54d16f49d75cb72a92e41ca828d5c98c",
+      "proname": "bulk_update_activity_reports",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_rows jsonb, p_status text, p_justification text, p_observation text, p_linked_ids uuid[]",
+      "definition_hash": "8022ca7be14f66294314653adca5d1a4",
+      "proname": "bulk_update_activity_reports_v2",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "_user_id uuid",
+      "definition_hash": "b56cc33483b0d24c076ac4cea53e86f3",
+      "proname": "can_access_sap",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "_user_id uuid, _worksite_id uuid",
+      "definition_hash": "044eea2dbfeef4e7b5adfcbc53684de1",
+      "proname": "can_access_worksite",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "_user_id uuid, _worksite_id uuid",
+      "definition_hash": "6b75479d28a316b727f958d5acceb045",
+      "proname": "can_admin_worksite",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "_user_id uuid",
+      "definition_hash": "f308111c599b03d4c5894f8bbc8a9c9c",
+      "proname": "can_manage_scheduled_transport",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "_user_id uuid",
+      "definition_hash": "4c6bd411b22fc2c56bf8d5f73a334897",
+      "proname": "can_view_activity_sap",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week uuid, p_version integer",
+      "definition_hash": "57347fffd2ecd41debec00f461fb15d7",
+      "proname": "capture_nexo_backup",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "f36f039754fc8582e77eba6cc45f6a4e",
+      "proname": "capture_nexo_backup_after_basis",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid, p_reason text",
+      "definition_hash": "f64d7f51a4e9ec976a2c7ea0f9c961eb",
+      "proname": "capture_weekly_rs_closure",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid, p_reason text",
+      "definition_hash": "9dfb3f40d7bb2fb2c36f3a656f6b3fa7",
+      "proname": "close_sap_week",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_id uuid, p_expected_version integer, p_pt text, p_apply_batch boolean",
+      "definition_hash": "5888e98a078af0f7e3143b91fb06d1ef",
+      "proname": "complete_overtime_pt",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_worksite uuid, p_search text, p_filters jsonb, p_from date, p_to date",
+      "definition_hash": "1fcaf5b1947fa681d99196ff095f79c5",
+      "proname": "continuous_activity_facets",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_worksite uuid",
+      "definition_hash": "1117a93daf37d95dab3b4e985ff79708",
+      "proname": "continuous_activity_options",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_worksite uuid, p_search text, p_filters jsonb, p_from date, p_to date",
+      "definition_hash": "9e80f23f2321db81658a203b1a3721e4",
+      "proname": "continuous_activity_status_counts",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_data jsonb, p_filters jsonb, p_exclude text",
+      "definition_hash": "44e51c09af2788b2482fd9314d08b033",
+      "proname": "continuous_filter_matches",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "_user_id uuid",
+      "definition_hash": "6682ea6a35d19638df67b01f4792be03",
+      "proname": "current_role_label",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "_user_id uuid",
+      "definition_hash": "f700cc30fbc79177086ac83946e01ea9",
+      "proname": "current_worksite_id",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_request_id uuid, p_expected_version integer, p_snapshot jsonb, p_decision text, p_comment text",
+      "definition_hash": "a1824134a27429376ddbb5c199aba40e",
+      "proname": "decide_overtime_batch",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "c37817c068055e6ce77572959cb4fbb5",
+      "proname": "enforce_activity_pt_color_by_release_type",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "f0fc4ad60f43411aad47742901fb15b7",
+      "proname": "enforce_activity_update_role",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "1b3a68540ef39aaaf60ad27bfaed3f2c",
+      "proname": "enforce_open_sap_week_import",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid, p_deadline timestamp with time zone, p_reason text",
+      "definition_hash": "24d9343515ca4d5d905c3cefe33ca55e",
+      "proname": "extend_sap_week_deadline",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "_archive_id uuid",
+      "definition_hash": "1a401728dfe1078539bdd7687da096e3",
+      "proname": "finalize_operational_archive",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid, p_filters jsonb, p_page integer, p_page_size integer",
+      "definition_hash": "cfeef9ed97c4abcebcb468dad9cb0278",
+      "proname": "get_activities_page",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid",
+      "definition_hash": "4ad21892f90da2c69a2c55ce2dcbf1f4",
+      "proname": "get_activity_daily_capacity",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid, p_worksite_id uuid",
+      "definition_hash": "d618fcaad6d3d95f1466382b9fb448db",
+      "proname": "get_activity_revision",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid, p_page integer, p_page_size integer",
+      "definition_hash": "e10c2b3183525f085edf57f8b0486988",
+      "proname": "get_activity_sap_allocation_page",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid",
+      "definition_hash": "6b8ae4171f0f54ce9d2e0baf531eda6b",
+      "proname": "get_activity_sap_progress",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_hours integer",
+      "definition_hash": "124b96a5c1774bc053c74d37fee1412c",
+      "proname": "get_app_performance_dashboard",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_worksite_id uuid, p_week_ids uuid[], p_local text",
+      "definition_hash": "9f0b2a8565a8b820d3c252384bf35a87",
+      "proname": "get_monthly_rs_repetition_weeks",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_worksite_id uuid, p_week_ids uuid[], p_local text",
+      "definition_hash": "8a4d8e21300123d6304b66e36712ec08",
+      "proname": "get_monthly_rs_weeks",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_worksite uuid",
+      "definition_hash": "3f5ba8c78612b056fc611ce1d857ec43",
+      "proname": "get_nexo_backup_status",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_worksite_id uuid, p_date_from date, p_date_to date, p_entry_time text, p_departure_time text, p_transport text, p_employee_search text",
+      "definition_hash": "188caf7193b000203b8f92194de3e1a2",
+      "proname": "get_overtime_export_metadata",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_worksite_id uuid, p_date_from date, p_date_to date, p_entry_time text, p_departure_time text, p_transport text, p_employee_search text, p_pt_search text",
+      "definition_hash": "bb078f6f85188e64d26b1a2a665c4feb",
+      "proname": "get_overtime_export_metadata_pt",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_worksite_id uuid, p_date_from date, p_date_to date, p_entry_time text, p_departure_time text, p_transport text, p_employee_search text, p_pt_search text, p_pt_number text",
+      "definition_hash": "8ecb82df24a7e5ab610fa6eb226bd4be",
+      "proname": "get_overtime_export_pt_options",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_sources jsonb, p_center text, p_local text, p_offset integer, p_limit integer",
+      "definition_hash": "8b9431952cd78b22014e6a9e2cd06c9c",
+      "proname": "get_rs_center_immediate_tasks",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_sources jsonb, p_center text, p_local text, p_offset integer, p_limit integer",
+      "definition_hash": "50ce1e6ec81b5608c0f5d7922512cf93",
+      "proname": "get_rs_center_pending_tasks",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid, p_confirmation text, p_version integer, p_offset integer, p_limit integer",
+      "definition_hash": "2a82e0e82623f548b9a5d358b1c71e8e",
+      "proname": "get_rs_repetition_operational_details",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid",
+      "definition_hash": "29708c49cc18f925534d46af9465c82d",
+      "proname": "get_sap_confirmation_overview",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid",
+      "definition_hash": "2c1c12e0e9a55e63c15e3d3dd056ed1f",
+      "proname": "get_sap_outside_schedule",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_worksite_id uuid, p_date_from date, p_date_to date, p_search text, p_job_title text, p_status text, p_transport text, p_entry_time text, p_departure_time text",
+      "definition_hash": "39504e9b639e59857e906113b5ec7ae1",
+      "proname": "get_scheduled_transport_metadata",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid",
+      "definition_hash": "fff2104b5317ca934eacb2e1bf2ecffb",
+      "proname": "get_weekly_realization",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid, p_local text",
+      "definition_hash": "d92d33cf58c60dc62173d01632759dda",
+      "proname": "get_weekly_rs_analysis",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid, p_version integer, p_offset integer, p_limit integer",
+      "definition_hash": "b1e035bfb40ae25abed0d4171c5aa124",
+      "proname": "get_weekly_rs_availability_changes",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_closure_id uuid, p_kind text, p_offset integer, p_limit integer",
+      "definition_hash": "5377caabc6d9efaa194513fcf5282c36",
+      "proname": "get_weekly_rs_closure_items",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_closure_id uuid, p_local text, p_offset integer, p_limit integer, p_justification text, p_only_missing_justification boolean, p_include_monitoring boolean, p_query text",
+      "definition_hash": "d74673666c4167694997e0b32f1a2f5c",
+      "proname": "get_weekly_rs_closure_pending",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid, p_local text",
+      "definition_hash": "cc1690c71ab88179f8ac6bf86cafb327",
+      "proname": "get_weekly_rs_official_analysis",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid, p_local text, p_offset integer, p_limit integer, p_justification text, p_only_missing_justification boolean, p_include_monitoring boolean, p_query text",
+      "definition_hash": "38a47ed778c034467b86f662a1ae9ca6",
+      "proname": "get_weekly_rs_pending",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid, p_local text, p_version integer, p_exclude boolean",
+      "definition_hash": "527561e5d13a6e2b42490ec5ea740205",
+      "proname": "get_weekly_rs_repetitions",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid, p_local text, p_version integer",
+      "definition_hash": "7f6c8ca780d8f14a8e30f98d05f36df7",
+      "proname": "get_weekly_rs_report",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_import_id uuid, p_offset integer, p_limit integer",
+      "definition_hash": "f6a3ba316078f8080f315115edf95000",
+      "proname": "get_weekly_sap_load_rows",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "0925080335b33a50b9ac4c674b25d81f",
+      "proname": "guard_rs_week_source_write",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "5c7b95ec485ddeed48702e2a7945d163",
+      "proname": "handle_new_user",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "_user_id uuid, _role app_role",
+      "definition_hash": "57e702427b8ceab583221065a1a1208a",
+      "proname": "has_role",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "_user_id uuid, _worksite_id uuid",
+      "definition_hash": "e6eb9055d87ef9f130873599a8c09977",
+      "proname": "has_worksite_membership",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_worksite uuid, p_rows jsonb",
+      "definition_hash": "c69317793ea2789227cafa982bf9d7cb",
+      "proname": "import_continuous_activities",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid, p_source_file_name text, p_rows jsonb",
+      "definition_hash": "4fb2d6a38a3bf541f0949221bdb5cffe",
+      "proname": "import_sap_confirmations",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_request_id uuid, p_week_id uuid, p_source_file_name text, p_rows jsonb",
+      "definition_hash": "3d13dd2a703f04c329eaf4108f987d25",
+      "proname": "import_sap_confirmations_once",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "_user_id uuid",
+      "definition_hash": "bb3a5259f7e8cf09bfbc8be73751ef27",
+      "proname": "is_approved",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "_user_id uuid",
+      "definition_hash": "10b3a83f288e22f7f8d2ae960c3faa34",
+      "proname": "is_global_admin",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_date date, p_worksite_id uuid",
+      "definition_hash": "95145960ded553df5a50b1163b214229",
+      "proname": "is_scale_non_working_day",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid, p_before_version integer, p_limit integer",
+      "definition_hash": "b3e061f5a60bc2817a73ade381f901cb",
+      "proname": "list_weekly_rs_availability_history",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid",
+      "definition_hash": "76276a9db1dbe97bcdb333e800d1c774",
+      "proname": "list_weekly_rs_closures",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid, p_offset integer, p_limit integer",
+      "definition_hash": "926ee2cc6b8afb001110257c16ef637e",
+      "proname": "list_weekly_sap_loads",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_token text, p_job uuid, p_manifest_sha256 text",
+      "definition_hash": "3075473524a7c446911380673679a5ee",
+      "proname": "nexo_backup_ack",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_token text, p_job uuid, p_sha256 text",
+      "definition_hash": "db9047e9e6aa9ee3efab03d611d26c3c",
+      "proname": "nexo_backup_chunk",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_token text",
+      "definition_hash": "7db86ccf851c6cb0a5feed0866d586bb",
+      "proname": "nexo_backup_device",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_token text",
+      "definition_hash": "da13743c8907d669adc1f01329d15525",
+      "proname": "nexo_backup_poll",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "64551309daec712bf62ae0dd21775d26",
+      "proname": "nexo_read_worksite_scope",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "value text",
+      "definition_hash": "f1d696ef1118badff2cf15bf11829e3e",
+      "proname": "normalize_sap_identifier",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "_reference_date date",
+      "definition_hash": "d5cbc590d14f53b38114b110f0990183",
+      "proname": "operational_history_cutoff",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "a941f48467779904892a65f1c2e980de",
+      "proname": "password_access_allowed",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "84d4abaf0ff7c4b5eb3ff466a7431ae5",
+      "proname": "password_reset_state",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_rows jsonb",
+      "definition_hash": "0110b0e0d4597fe64bcd333184bdac36",
+      "proname": "patch_activity_planning_fields",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "_worksite_id uuid, _cutoff_date date",
+      "definition_hash": "c743a1f4b3409bf86d3a4059c64e4ac3",
+      "proname": "prepare_operational_archive",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "ceb707653aceff9c93a55e8d175aa243",
+      "proname": "process_nexo_backup_queue",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_id uuid, p_client_id uuid, p_stage text, p_category text, p_route text, p_build text, p_attempts integer, p_elapsed_ms integer, p_frames text[], p_actor uuid",
+      "definition_hash": "ed5230f2ff867067234a0756b4275863",
+      "proname": "record_app_access_diagnostic",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_operation text, p_duration_ms integer, p_success boolean",
+      "definition_hash": "4ac1813bd372c30a863137a7db622739",
+      "proname": "record_app_performance",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_id uuid, p_client_id uuid, p_stage text, p_category text, p_route text, p_build text, p_attempts integer, p_elapsed_ms integer, p_frames text[], p_actor uuid, p_reason text",
+      "definition_hash": "1731f3a8f5d87cc4ffbf685794d574b4",
+      "proname": "record_app_realtime_diagnostic",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid, p_reason text",
+      "definition_hash": "38b7fabceeca413f296afd87bfe91806",
+      "proname": "reopen_sap_week",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "d jsonb, selected_local text",
+      "definition_hash": "4b592c143e394079f01bec5b3826c71c",
+      "proname": "rs_archive_calculation",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "68d994cd9c4a898ef7627c90374fa39a",
+      "proname": "rs_archive_immutable",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "value text",
+      "definition_hash": "a1ad1fe8fe8874975e1ddb02ce79d0b0",
+      "proname": "rs_archive_key",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_center text, p_fallback text",
+      "definition_hash": "075cd3184af10e6683a7de1203bbcd57",
+      "proname": "rs_center_local",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_worksite uuid, p_local text, p_code text",
+      "definition_hash": "ba3640b132352101e4f2af1567e23740",
+      "proname": "rs_external_sap_counts",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_center text",
+      "definition_hash": "fa08383025500564529903b432ee3fbc",
+      "proname": "rs_program_center",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week uuid, p_closure uuid",
+      "definition_hash": "bdc1e7c2be9464ca3d83590b09bcfc56",
+      "proname": "rs_repetition_program",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_worksite uuid, p_fields jsonb, p_statuses jsonb, p_version integer",
+      "definition_hash": "08cd627c27074f6ecfdcdddd3339621a",
+      "proname": "save_activity_page_config",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_worksite uuid, p_key text, p_data jsonb, p_id uuid, p_version integer",
+      "definition_hash": "cb0e6252bbed07cb2ea9da938d7917cd",
+      "proname": "save_continuous_activity",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid, p_rows jsonb, p_expected_version integer, p_source_file_name text",
+      "definition_hash": "d1868fce3afa40b234a0395b48ccb649",
+      "proname": "save_weekly_rs_availability",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid, p_rows jsonb, p_source_file_name text, p_sheet_name text, p_expected_version integer",
+      "definition_hash": "564e635641ab4a10734c0ec999cbe716",
+      "proname": "save_weekly_rs_program_base",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_target_user_id uuid, p_approval_status text, p_roles text[]",
+      "definition_hash": "75d1f23ac9cdd485c47f57bcdfbaae55",
+      "proname": "set_nexo_user_approval",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "115ba5a75eccae0a5c768f3d80f09715",
+      "proname": "set_sap_importer_identity",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_scale scheduled_transport_requests",
+      "definition_hash": "45651a38d095ebdebdf6b9782e85ebf3",
+      "proname": "sync_overtime_from_scale_row",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "4ad7ec3c3ca819a8a361ff011550d335",
+      "proname": "tg_activities_after_update",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "12614555eff6d3b067321e518c5544f3",
+      "proname": "tg_activities_before_update",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "120a431be6755680654804e42198c393",
+      "proname": "tg_sched_transport_audit",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "f7da9c39a8194eb710edf77d8324e2ee",
+      "proname": "tg_sync_overtime_from_scale",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "64b306eb706b759c47cffb68695bdf18",
+      "proname": "tg_touch_updated_at",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "cb5713ed47b234870a9029c156c9f1d5",
+      "proname": "tg_touch_worksite_updated_at",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "",
+      "definition_hash": "1c3b2522ee556105cc77f9cf953f3e54",
+      "proname": "validate_activity_immediate_link",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_week_id uuid",
+      "definition_hash": "bc8522e7cfe69d95993b840d4c9152b6",
+      "proname": "weekly_rs_activity_evidence",
+      "schema_name": "public"
+    },
+    {
+      "arguments": "p_center text, p_specialty text",
+      "definition_hash": "07acef51c7fdf1d04c53653b79d09b55",
+      "proname": "weekly_rs_included",
+      "schema_name": "public"
+    }
+  ],
+  "columns": [
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "week_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "source_row_number",
+      "data_type": "integer",
+      "is_nullable": "YES",
+      "ordinal_position": 3,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "source_key",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "order_number",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "note_number",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "description",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "area",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 8,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "specialty",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 9,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "scheduled_date",
+      "data_type": "date",
+      "is_nullable": "YES",
+      "ordinal_position": 10,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "planning_data",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 11,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "status",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 12,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "justification",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 13,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "observation",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 14,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "reported_by_user_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 15,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "reported_by_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 16,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "reported_by_email",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 17,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "reported_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 18,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "is_immediate",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "ordinal_position": 19,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "created_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 20,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "sync_status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO",
+      "ordinal_position": 21,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "sync_error",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 22,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "version",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 23,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 24,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 25,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "pbs",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 26,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "pt_number",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 27,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "release_type",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 28,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "d1_date",
+      "data_type": "date",
+      "is_nullable": "YES",
+      "ordinal_position": 29,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "pt_color",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 30,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 31,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "sap_status_snapshot",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 32,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "sap_status_snapshot_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 33,
+      "table_name": "activities"
+    },
+    {
+      "column_name": "id",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "activity_edit_settings"
+    },
+    {
+      "column_name": "date_edit_cutoff",
+      "data_type": "time without time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "activity_edit_settings"
+    },
+    {
+      "column_name": "updated_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 3,
+      "table_name": "activity_edit_settings"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "activity_edit_settings"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "activity_edit_settings"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "activity_history"
+    },
+    {
+      "column_name": "activity_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "activity_history"
+    },
+    {
+      "column_name": "week_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "activity_history"
+    },
+    {
+      "column_name": "previous_values",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "activity_history"
+    },
+    {
+      "column_name": "new_values",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "activity_history"
+    },
+    {
+      "column_name": "changed_by_user_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "activity_history"
+    },
+    {
+      "column_name": "changed_by_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "activity_history"
+    },
+    {
+      "column_name": "changed_by_email",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 8,
+      "table_name": "activity_history"
+    },
+    {
+      "column_name": "change_source",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO",
+      "ordinal_position": 9,
+      "table_name": "activity_history"
+    },
+    {
+      "column_name": "sync_status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "YES",
+      "ordinal_position": 10,
+      "table_name": "activity_history"
+    },
+    {
+      "column_name": "sync_error",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 11,
+      "table_name": "activity_history"
+    },
+    {
+      "column_name": "changed_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 12,
+      "table_name": "activity_history"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 13,
+      "table_name": "activity_history"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "activity_immediate_links"
+    },
+    {
+      "column_name": "week_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "activity_immediate_links"
+    },
+    {
+      "column_name": "planned_activity_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "activity_immediate_links"
+    },
+    {
+      "column_name": "immediate_activity_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "activity_immediate_links"
+    },
+    {
+      "column_name": "linked_by_user_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "activity_immediate_links"
+    },
+    {
+      "column_name": "linked_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "activity_immediate_links"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "activity_page_configs"
+    },
+    {
+      "column_name": "mode",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "activity_page_configs"
+    },
+    {
+      "column_name": "fields",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "activity_page_configs"
+    },
+    {
+      "column_name": "statuses",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "activity_page_configs"
+    },
+    {
+      "column_name": "version",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "activity_page_configs"
+    },
+    {
+      "column_name": "updated_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "activity_page_configs"
+    },
+    {
+      "column_name": "updated_by_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "activity_page_configs"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 8,
+      "table_name": "activity_page_configs"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "activity_reprogrammings"
+    },
+    {
+      "column_name": "activity_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "activity_reprogrammings"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "activity_reprogrammings"
+    },
+    {
+      "column_name": "week_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "activity_reprogrammings"
+    },
+    {
+      "column_name": "previous_date",
+      "data_type": "date",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "activity_reprogrammings"
+    },
+    {
+      "column_name": "new_date",
+      "data_type": "date",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "activity_reprogrammings"
+    },
+    {
+      "column_name": "reason",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "activity_reprogrammings"
+    },
+    {
+      "column_name": "actor_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 8,
+      "table_name": "activity_reprogrammings"
+    },
+    {
+      "column_name": "actor_name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 9,
+      "table_name": "activity_reprogrammings"
+    },
+    {
+      "column_name": "changed_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 10,
+      "table_name": "activity_reprogrammings"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "app_access_diagnostics"
+    },
+    {
+      "column_name": "received_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "app_access_diagnostics"
+    },
+    {
+      "column_name": "client_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "app_access_diagnostics"
+    },
+    {
+      "column_name": "actor_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 4,
+      "table_name": "app_access_diagnostics"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "app_access_diagnostics"
+    },
+    {
+      "column_name": "stage",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "app_access_diagnostics"
+    },
+    {
+      "column_name": "category",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "app_access_diagnostics"
+    },
+    {
+      "column_name": "route",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 8,
+      "table_name": "app_access_diagnostics"
+    },
+    {
+      "column_name": "build",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 9,
+      "table_name": "app_access_diagnostics"
+    },
+    {
+      "column_name": "attempts",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 10,
+      "table_name": "app_access_diagnostics"
+    },
+    {
+      "column_name": "elapsed_ms",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 11,
+      "table_name": "app_access_diagnostics"
+    },
+    {
+      "column_name": "frames",
+      "data_type": "ARRAY",
+      "is_nullable": "NO",
+      "ordinal_position": 12,
+      "table_name": "app_access_diagnostics"
+    },
+    {
+      "column_name": "realtime_reason",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 13,
+      "table_name": "app_access_diagnostics"
+    },
+    {
+      "column_name": "client_occurred_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 14,
+      "table_name": "app_access_diagnostics"
+    },
+    {
+      "column_name": "app_release",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 15,
+      "table_name": "app_access_diagnostics"
+    },
+    {
+      "column_name": "tab_visibility",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 16,
+      "table_name": "app_access_diagnostics"
+    },
+    {
+      "column_name": "client_online",
+      "data_type": "boolean",
+      "is_nullable": "YES",
+      "ordinal_position": 17,
+      "table_name": "app_access_diagnostics"
+    },
+    {
+      "column_name": "realtime_close_code",
+      "data_type": "integer",
+      "is_nullable": "YES",
+      "ordinal_position": 18,
+      "table_name": "app_access_diagnostics"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "app_performance_samples"
+    },
+    {
+      "column_name": "received_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "app_performance_samples"
+    },
+    {
+      "column_name": "actor_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 3,
+      "table_name": "app_performance_samples"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 4,
+      "table_name": "app_performance_samples"
+    },
+    {
+      "column_name": "operation",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "app_performance_samples"
+    },
+    {
+      "column_name": "duration_ms",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "app_performance_samples"
+    },
+    {
+      "column_name": "success",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "app_performance_samples"
+    },
+    {
+      "column_name": "build",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 8,
+      "table_name": "app_performance_samples"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "continuous_activities"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "continuous_activities"
+    },
+    {
+      "column_name": "record_key",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "continuous_activities"
+    },
+    {
+      "column_name": "data",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "continuous_activities"
+    },
+    {
+      "column_name": "version",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "continuous_activities"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "continuous_activities"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "continuous_activities"
+    },
+    {
+      "column_name": "updated_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 8,
+      "table_name": "continuous_activities"
+    },
+    {
+      "column_name": "updated_by_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 9,
+      "table_name": "continuous_activities"
+    },
+    {
+      "column_name": "test_dataset",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 10,
+      "table_name": "continuous_activities"
+    },
+    {
+      "column_name": "source_file_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 11,
+      "table_name": "continuous_activities"
+    },
+    {
+      "column_name": "source_row_number",
+      "data_type": "integer",
+      "is_nullable": "YES",
+      "ordinal_position": 12,
+      "table_name": "continuous_activities"
+    },
+    {
+      "column_name": "source_data",
+      "data_type": "jsonb",
+      "is_nullable": "YES",
+      "ordinal_position": 13,
+      "table_name": "continuous_activities"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "continuous_activity_history"
+    },
+    {
+      "column_name": "record_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 2,
+      "table_name": "continuous_activity_history"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "continuous_activity_history"
+    },
+    {
+      "column_name": "kind",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "continuous_activity_history"
+    },
+    {
+      "column_name": "previous_data",
+      "data_type": "jsonb",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "continuous_activity_history"
+    },
+    {
+      "column_name": "new_data",
+      "data_type": "jsonb",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "continuous_activity_history"
+    },
+    {
+      "column_name": "actor",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "continuous_activity_history"
+    },
+    {
+      "column_name": "actor_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 8,
+      "table_name": "continuous_activity_history"
+    },
+    {
+      "column_name": "changed_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 9,
+      "table_name": "continuous_activity_history"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "employee_days_off"
+    },
+    {
+      "column_name": "employee_master_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "employee_days_off"
+    },
+    {
+      "column_name": "employee_registration",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 3,
+      "table_name": "employee_days_off"
+    },
+    {
+      "column_name": "employee_name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "employee_days_off"
+    },
+    {
+      "column_name": "employee_role",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "employee_days_off"
+    },
+    {
+      "column_name": "day_off_date",
+      "data_type": "date",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "employee_days_off"
+    },
+    {
+      "column_name": "observation",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "employee_days_off"
+    },
+    {
+      "column_name": "created_by_user_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 8,
+      "table_name": "employee_days_off"
+    },
+    {
+      "column_name": "created_by_name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 9,
+      "table_name": "employee_days_off"
+    },
+    {
+      "column_name": "created_by_email",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 10,
+      "table_name": "employee_days_off"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 11,
+      "table_name": "employee_days_off"
+    },
+    {
+      "column_name": "updated_by_user_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 12,
+      "table_name": "employee_days_off"
+    },
+    {
+      "column_name": "updated_by_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 13,
+      "table_name": "employee_days_off"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 14,
+      "table_name": "employee_days_off"
+    },
+    {
+      "column_name": "version",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 15,
+      "table_name": "employee_days_off"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 16,
+      "table_name": "employee_days_off"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "employees"
+    },
+    {
+      "column_name": "badge",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "employees"
+    },
+    {
+      "column_name": "employee_id",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "employees"
+    },
+    {
+      "column_name": "admission_date",
+      "data_type": "date",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "employees"
+    },
+    {
+      "column_name": "full_name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "employees"
+    },
+    {
+      "column_name": "job_title",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "employees"
+    },
+    {
+      "column_name": "is_active",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "employees"
+    },
+    {
+      "column_name": "updated_by_user_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 8,
+      "table_name": "employees"
+    },
+    {
+      "column_name": "updated_by_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 9,
+      "table_name": "employees"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 10,
+      "table_name": "employees"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 11,
+      "table_name": "employees"
+    },
+    {
+      "column_name": "address",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 12,
+      "table_name": "employees"
+    },
+    {
+      "column_name": "neighborhood",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 13,
+      "table_name": "employees"
+    },
+    {
+      "column_name": "city",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 14,
+      "table_name": "employees"
+    },
+    {
+      "column_name": "phone",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 15,
+      "table_name": "employees"
+    },
+    {
+      "column_name": "message_contact",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 16,
+      "table_name": "employees"
+    },
+    {
+      "column_name": "transport_line",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 17,
+      "table_name": "employees"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 18,
+      "table_name": "employees"
+    },
+    {
+      "column_name": "deleted_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 19,
+      "table_name": "employees"
+    },
+    {
+      "column_name": "week_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "nexo_backup_capture_queue"
+    },
+    {
+      "column_name": "basis_version",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "nexo_backup_capture_queue"
+    },
+    {
+      "column_name": "requested_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "nexo_backup_capture_queue"
+    },
+    {
+      "column_name": "attempts",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "nexo_backup_capture_queue"
+    },
+    {
+      "column_name": "next_attempt_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "nexo_backup_capture_queue"
+    },
+    {
+      "column_name": "completed_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "nexo_backup_capture_queue"
+    },
+    {
+      "column_name": "last_error",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "nexo_backup_capture_queue"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "nexo_backup_chunks"
+    },
+    {
+      "column_name": "sha256",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "nexo_backup_chunks"
+    },
+    {
+      "column_name": "payload",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "nexo_backup_chunks"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "nexo_backup_devices"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "nexo_backup_devices"
+    },
+    {
+      "column_name": "name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "nexo_backup_devices"
+    },
+    {
+      "column_name": "token_hash",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "nexo_backup_devices"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "nexo_backup_devices"
+    },
+    {
+      "column_name": "revoked_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "nexo_backup_devices"
+    },
+    {
+      "column_name": "last_seen_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "nexo_backup_devices"
+    },
+    {
+      "column_name": "job_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "nexo_backup_job_chunks"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "nexo_backup_job_chunks"
+    },
+    {
+      "column_name": "sha256",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "nexo_backup_job_chunks"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "nexo_backup_jobs"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "nexo_backup_jobs"
+    },
+    {
+      "column_name": "week_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 3,
+      "table_name": "nexo_backup_jobs"
+    },
+    {
+      "column_name": "basis_version",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "nexo_backup_jobs"
+    },
+    {
+      "column_name": "captured_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "nexo_backup_jobs"
+    },
+    {
+      "column_name": "manifest",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "nexo_backup_jobs"
+    },
+    {
+      "column_name": "manifest_sha256",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "nexo_backup_jobs"
+    },
+    {
+      "column_name": "delivered_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 8,
+      "table_name": "nexo_backup_jobs"
+    },
+    {
+      "column_name": "delivered_device",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 9,
+      "table_name": "nexo_backup_jobs"
+    },
+    {
+      "column_name": "id",
+      "data_type": "bigint",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "operational_archive_rows"
+    },
+    {
+      "column_name": "archive_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "operational_archive_rows"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "operational_archive_rows"
+    },
+    {
+      "column_name": "source_type",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "operational_archive_rows"
+    },
+    {
+      "column_name": "source_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "operational_archive_rows"
+    },
+    {
+      "column_name": "record_date",
+      "data_type": "date",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "operational_archive_rows"
+    },
+    {
+      "column_name": "payload",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "operational_archive_rows"
+    },
+    {
+      "column_name": "archived_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 8,
+      "table_name": "operational_archive_rows"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "operational_archives"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "operational_archives"
+    },
+    {
+      "column_name": "cutoff_date",
+      "data_type": "date",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "operational_archives"
+    },
+    {
+      "column_name": "status",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "operational_archives"
+    },
+    {
+      "column_name": "overtime_count",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "operational_archives"
+    },
+    {
+      "column_name": "scale_change_count",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "operational_archives"
+    },
+    {
+      "column_name": "prepared_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "operational_archives"
+    },
+    {
+      "column_name": "prepared_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 8,
+      "table_name": "operational_archives"
+    },
+    {
+      "column_name": "finalized_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 9,
+      "table_name": "operational_archives"
+    },
+    {
+      "column_name": "finalized_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 10,
+      "table_name": "operational_archives"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "overtime_pt_history"
+    },
+    {
+      "column_name": "request_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "overtime_pt_history"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "overtime_pt_history"
+    },
+    {
+      "column_name": "previous_pt",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 4,
+      "table_name": "overtime_pt_history"
+    },
+    {
+      "column_name": "new_pt",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "overtime_pt_history"
+    },
+    {
+      "column_name": "changed_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "overtime_pt_history"
+    },
+    {
+      "column_name": "changed_by_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "overtime_pt_history"
+    },
+    {
+      "column_name": "changed_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 8,
+      "table_name": "overtime_pt_history"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "request_number",
+      "data_type": "bigint",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "requester_user_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "requester_name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "requester_email",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "employee_name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "employee_registration",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "employee_role",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 8,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "activity_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 9,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "week_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 10,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "order_number",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 11,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "service_description",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 12,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "overtime_date",
+      "data_type": "date",
+      "is_nullable": "NO",
+      "ordinal_position": 13,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "departure_time",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 14,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "needs_snack",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "ordinal_position": 15,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "justification",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 16,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "status",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 17,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "manager_comment",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 18,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "decided_by_user_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 19,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "decided_by_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 20,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "decided_by_email",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 21,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "decided_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 22,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "version",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 23,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 24,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 25,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "batch_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 26,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "employee_master_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 27,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "employee_external_id",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 28,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "entry_time",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 30,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "needs_transport",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "ordinal_position": 31,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "source_type",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 32,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "source_scheduled_transport_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 33,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 34,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "pt_number",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 35,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "pt_updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 36,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "pt_updated_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 37,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "pt_updated_by_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 38,
+      "table_name": "overtime_requests"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "password_reset_audit"
+    },
+    {
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "password_reset_audit"
+    },
+    {
+      "column_name": "reset_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "password_reset_audit"
+    },
+    {
+      "column_name": "event",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "password_reset_audit"
+    },
+    {
+      "column_name": "actor_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "password_reset_audit"
+    },
+    {
+      "column_name": "actor_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "password_reset_audit"
+    },
+    {
+      "column_name": "happened_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "password_reset_audit"
+    },
+    {
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 1,
+      "table_name": "password_reset_latest"
+    },
+    {
+      "column_name": "event",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 2,
+      "table_name": "password_reset_latest"
+    },
+    {
+      "column_name": "happened_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 3,
+      "table_name": "password_reset_latest"
+    },
+    {
+      "column_name": "actor_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 4,
+      "table_name": "password_reset_latest"
+    },
+    {
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "password_reset_write_proofs"
+    },
+    {
+      "column_name": "reset_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "password_reset_write_proofs"
+    },
+    {
+      "column_name": "transaction_id",
+      "data_type": "bigint",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "password_reset_write_proofs"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "profiles"
+    },
+    {
+      "column_name": "email",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "profiles"
+    },
+    {
+      "column_name": "full_name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "profiles"
+    },
+    {
+      "column_name": "approval_status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "profiles"
+    },
+    {
+      "column_name": "approved_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "profiles"
+    },
+    {
+      "column_name": "approved_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "profiles"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "profiles"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 8,
+      "table_name": "profiles"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 9,
+      "table_name": "profiles"
+    },
+    {
+      "column_name": "actor_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "sap_confirmation_import_receipts"
+    },
+    {
+      "column_name": "request_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "sap_confirmation_import_receipts"
+    },
+    {
+      "column_name": "week_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "sap_confirmation_import_receipts"
+    },
+    {
+      "column_name": "payload_hash",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "sap_confirmation_import_receipts"
+    },
+    {
+      "column_name": "result",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "sap_confirmation_import_receipts"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "sap_confirmation_import_receipts"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "sap_confirmation_imports"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "sap_confirmation_imports"
+    },
+    {
+      "column_name": "week_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "sap_confirmation_imports"
+    },
+    {
+      "column_name": "source_file_name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "sap_confirmation_imports"
+    },
+    {
+      "column_name": "source_label",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "sap_confirmation_imports"
+    },
+    {
+      "column_name": "row_count",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "sap_confirmation_imports"
+    },
+    {
+      "column_name": "imported_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "sap_confirmation_imports"
+    },
+    {
+      "column_name": "imported_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 8,
+      "table_name": "sap_confirmation_imports"
+    },
+    {
+      "column_name": "imported_by_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 9,
+      "table_name": "sap_confirmation_imports"
+    },
+    {
+      "column_name": "imported_by_email",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 10,
+      "table_name": "sap_confirmation_imports"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "import_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "week_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "source_row_number",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "order_number",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "operation",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "suboperation",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 8,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "planning_code",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 9,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "work_center",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 10,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "description",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 11,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "actual_start_date",
+      "data_type": "date",
+      "is_nullable": "YES",
+      "ordinal_position": 12,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "actual_end_date",
+      "data_type": "date",
+      "is_nullable": "YES",
+      "ordinal_position": 13,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "system_status",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 14,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "normal_duration",
+      "data_type": "numeric",
+      "is_nullable": "YES",
+      "ordinal_position": 15,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "planned_work",
+      "data_type": "numeric",
+      "is_nullable": "YES",
+      "ordinal_position": 16,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "actual_work",
+      "data_type": "numeric",
+      "is_nullable": "YES",
+      "ordinal_position": 17,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "user_status",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 18,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "operational_area",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 19,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "confirmation",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 20,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "has_confirmation",
+      "data_type": "boolean",
+      "is_nullable": "YES",
+      "ordinal_position": 21,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 22,
+      "table_name": "sap_confirmation_rows"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "sap_week_closure_history"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "sap_week_closure_history"
+    },
+    {
+      "column_name": "week_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "sap_week_closure_history"
+    },
+    {
+      "column_name": "action",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "sap_week_closure_history"
+    },
+    {
+      "column_name": "previous_deadline",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "sap_week_closure_history"
+    },
+    {
+      "column_name": "new_deadline",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "sap_week_closure_history"
+    },
+    {
+      "column_name": "reason",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "sap_week_closure_history"
+    },
+    {
+      "column_name": "changed_by",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 8,
+      "table_name": "sap_week_closure_history"
+    },
+    {
+      "column_name": "changed_by_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 9,
+      "table_name": "sap_week_closure_history"
+    },
+    {
+      "column_name": "changed_by_email",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 10,
+      "table_name": "sap_week_closure_history"
+    },
+    {
+      "column_name": "changed_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 11,
+      "table_name": "sap_week_closure_history"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "scheduled_transport_batches"
+    },
+    {
+      "column_name": "start_date",
+      "data_type": "date",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "scheduled_transport_batches"
+    },
+    {
+      "column_name": "end_date",
+      "data_type": "date",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "scheduled_transport_batches"
+    },
+    {
+      "column_name": "weekdays",
+      "data_type": "ARRAY",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "scheduled_transport_batches"
+    },
+    {
+      "column_name": "entry_time",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "scheduled_transport_batches"
+    },
+    {
+      "column_name": "departure_time",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "scheduled_transport_batches"
+    },
+    {
+      "column_name": "needs_snack",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "scheduled_transport_batches"
+    },
+    {
+      "column_name": "needs_transport",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "ordinal_position": 8,
+      "table_name": "scheduled_transport_batches"
+    },
+    {
+      "column_name": "order_number",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 9,
+      "table_name": "scheduled_transport_batches"
+    },
+    {
+      "column_name": "service_description",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 10,
+      "table_name": "scheduled_transport_batches"
+    },
+    {
+      "column_name": "observation",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 11,
+      "table_name": "scheduled_transport_batches"
+    },
+    {
+      "column_name": "created_by_user_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 12,
+      "table_name": "scheduled_transport_batches"
+    },
+    {
+      "column_name": "created_by_name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 13,
+      "table_name": "scheduled_transport_batches"
+    },
+    {
+      "column_name": "created_by_email",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 14,
+      "table_name": "scheduled_transport_batches"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 15,
+      "table_name": "scheduled_transport_batches"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 16,
+      "table_name": "scheduled_transport_batches"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 17,
+      "table_name": "scheduled_transport_batches"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "batch_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 2,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "requester_user_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 3,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "requester_name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "requester_email",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "employee_master_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "employee_external_id",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "employee_registration",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 8,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "employee_name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 9,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "employee_role",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 10,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "employee_address",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 11,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "employee_neighborhood",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 12,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "employee_city",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 13,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "employee_phone",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 14,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "employee_message_contact",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 15,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "employee_transport_line",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 16,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "transport_date",
+      "data_type": "date",
+      "is_nullable": "NO",
+      "ordinal_position": 17,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "entry_time",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 18,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "departure_time",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 19,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "needs_snack",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "ordinal_position": 20,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "needs_transport",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "ordinal_position": 21,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "order_number",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 22,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "service_description",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 23,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "observation",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 24,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "status",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 25,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "cancelled_by_user_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 26,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "cancelled_by_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 27,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "cancelled_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 28,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "updated_by_user_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 29,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "updated_by_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 30,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "version",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 31,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 32,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 33,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 34,
+      "table_name": "scheduled_transport_requests"
+    },
+    {
+      "column_name": "id",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "sharepoint_config"
+    },
+    {
+      "column_name": "enabled",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "sharepoint_config"
+    },
+    {
+      "column_name": "site_id",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 3,
+      "table_name": "sharepoint_config"
+    },
+    {
+      "column_name": "drive_id",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 4,
+      "table_name": "sharepoint_config"
+    },
+    {
+      "column_name": "item_id",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "sharepoint_config"
+    },
+    {
+      "column_name": "sheet_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "sharepoint_config"
+    },
+    {
+      "column_name": "table_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "sharepoint_config"
+    },
+    {
+      "column_name": "column_mapping",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 8,
+      "table_name": "sharepoint_config"
+    },
+    {
+      "column_name": "updated_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 9,
+      "table_name": "sharepoint_config"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 10,
+      "table_name": "sharepoint_config"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 11,
+      "table_name": "sharepoint_config"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "sync_jobs"
+    },
+    {
+      "column_name": "activity_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 2,
+      "table_name": "sync_jobs"
+    },
+    {
+      "column_name": "operation",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "sync_jobs"
+    },
+    {
+      "column_name": "payload",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "sync_jobs"
+    },
+    {
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "sync_jobs"
+    },
+    {
+      "column_name": "attempts",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "sync_jobs"
+    },
+    {
+      "column_name": "last_error",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "sync_jobs"
+    },
+    {
+      "column_name": "next_retry_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 8,
+      "table_name": "sync_jobs"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 9,
+      "table_name": "sync_jobs"
+    },
+    {
+      "column_name": "completed_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 10,
+      "table_name": "sync_jobs"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 11,
+      "table_name": "sync_jobs"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "user_roles"
+    },
+    {
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "user_roles"
+    },
+    {
+      "column_name": "role",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "user_roles"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "user_roles"
+    },
+    {
+      "column_name": "week_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "weekly_capacity_journey"
+    },
+    {
+      "column_name": "days",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "weekly_capacity_journey"
+    },
+    {
+      "column_name": "version",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "weekly_capacity_journey"
+    },
+    {
+      "column_name": "updated_by",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "weekly_capacity_journey"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "weekly_capacity_journey"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "weekly_capacity_journey_history"
+    },
+    {
+      "column_name": "week_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "weekly_capacity_journey_history"
+    },
+    {
+      "column_name": "days",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "weekly_capacity_journey_history"
+    },
+    {
+      "column_name": "version",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "weekly_capacity_journey_history"
+    },
+    {
+      "column_name": "updated_by",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "weekly_capacity_journey_history"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "weekly_capacity_journey_history"
+    },
+    {
+      "column_name": "updated_by_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "weekly_capacity_journey_history"
+    },
+    {
+      "column_name": "week_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "weekly_rs_availability"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "weekly_rs_availability"
+    },
+    {
+      "column_name": "rows",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "weekly_rs_availability"
+    },
+    {
+      "column_name": "source_file_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 4,
+      "table_name": "weekly_rs_availability"
+    },
+    {
+      "column_name": "version",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "weekly_rs_availability"
+    },
+    {
+      "column_name": "updated_by",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "weekly_rs_availability"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "weekly_rs_availability"
+    },
+    {
+      "column_name": "week_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "weekly_rs_availability_history"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "weekly_rs_availability_history"
+    },
+    {
+      "column_name": "version",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "weekly_rs_availability_history"
+    },
+    {
+      "column_name": "rows",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "weekly_rs_availability_history"
+    },
+    {
+      "column_name": "source_file_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "weekly_rs_availability_history"
+    },
+    {
+      "column_name": "updated_by",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "weekly_rs_availability_history"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "weekly_rs_availability_history"
+    },
+    {
+      "column_name": "id",
+      "data_type": "bigint",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "weekly_rs_closure_items"
+    },
+    {
+      "column_name": "closure_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "weekly_rs_closure_items"
+    },
+    {
+      "column_name": "kind",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "weekly_rs_closure_items"
+    },
+    {
+      "column_name": "source_id",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "weekly_rs_closure_items"
+    },
+    {
+      "column_name": "local",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "weekly_rs_closure_items"
+    },
+    {
+      "column_name": "record_date",
+      "data_type": "date",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "weekly_rs_closure_items"
+    },
+    {
+      "column_name": "payload",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "weekly_rs_closure_items"
+    },
+    {
+      "column_name": "evidence",
+      "data_type": "jsonb",
+      "is_nullable": "YES",
+      "ordinal_position": 8,
+      "table_name": "weekly_rs_closure_items"
+    },
+    {
+      "column_name": "closure_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "weekly_rs_closure_scopes"
+    },
+    {
+      "column_name": "scope",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "weekly_rs_closure_scopes"
+    },
+    {
+      "column_name": "data",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "weekly_rs_closure_scopes"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "weekly_rs_closures"
+    },
+    {
+      "column_name": "week_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "weekly_rs_closures"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "weekly_rs_closures"
+    },
+    {
+      "column_name": "version",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "weekly_rs_closures"
+    },
+    {
+      "column_name": "closed_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "weekly_rs_closures"
+    },
+    {
+      "column_name": "closed_by",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "weekly_rs_closures"
+    },
+    {
+      "column_name": "closed_by_name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "weekly_rs_closures"
+    },
+    {
+      "column_name": "reason",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 8,
+      "table_name": "weekly_rs_closures"
+    },
+    {
+      "column_name": "rule_version",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 9,
+      "table_name": "weekly_rs_closures"
+    },
+    {
+      "column_name": "rules",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 10,
+      "table_name": "weekly_rs_closures"
+    },
+    {
+      "column_name": "week_info",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 11,
+      "table_name": "weekly_rs_closures"
+    },
+    {
+      "column_name": "summary",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 12,
+      "table_name": "weekly_rs_closures"
+    },
+    {
+      "column_name": "week_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "weekly_rs_program_base_history"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "weekly_rs_program_base_history"
+    },
+    {
+      "column_name": "rows",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "weekly_rs_program_base_history"
+    },
+    {
+      "column_name": "version",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "weekly_rs_program_base_history"
+    },
+    {
+      "column_name": "source_file_name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "weekly_rs_program_base_history"
+    },
+    {
+      "column_name": "sheet_name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "weekly_rs_program_base_history"
+    },
+    {
+      "column_name": "row_count",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "weekly_rs_program_base_history"
+    },
+    {
+      "column_name": "total_work",
+      "data_type": "numeric",
+      "is_nullable": "NO",
+      "ordinal_position": 8,
+      "table_name": "weekly_rs_program_base_history"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 9,
+      "table_name": "weekly_rs_program_base_history"
+    },
+    {
+      "column_name": "updated_by",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 10,
+      "table_name": "weekly_rs_program_base_history"
+    },
+    {
+      "column_name": "updated_by_name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 11,
+      "table_name": "weekly_rs_program_base_history"
+    },
+    {
+      "column_name": "week_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "weekly_rs_program_bases"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "weekly_rs_program_bases"
+    },
+    {
+      "column_name": "rows",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "weekly_rs_program_bases"
+    },
+    {
+      "column_name": "version",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "weekly_rs_program_bases"
+    },
+    {
+      "column_name": "source_file_name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "weekly_rs_program_bases"
+    },
+    {
+      "column_name": "sheet_name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "weekly_rs_program_bases"
+    },
+    {
+      "column_name": "row_count",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "weekly_rs_program_bases"
+    },
+    {
+      "column_name": "total_work",
+      "data_type": "numeric",
+      "is_nullable": "NO",
+      "ordinal_position": 8,
+      "table_name": "weekly_rs_program_bases"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 9,
+      "table_name": "weekly_rs_program_bases"
+    },
+    {
+      "column_name": "updated_by",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 10,
+      "table_name": "weekly_rs_program_bases"
+    },
+    {
+      "column_name": "updated_by_name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 11,
+      "table_name": "weekly_rs_program_bases"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "code",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "label",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "start_date",
+      "data_type": "date",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "end_date",
+      "data_type": "date",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "source_file_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 6,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "sharepoint_item_id",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 7,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "sheet_name",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "ordinal_position": 8,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "is_active",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "ordinal_position": 9,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "imported_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 10,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "imported_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 11,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 12,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "lifecycle_status",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 13,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "activated_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 14,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "activated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 15,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "closed_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 16,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 17,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "sap_closure_status",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 18,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "sap_closure_deadline",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 19,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "sap_closed_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "ordinal_position": 20,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "sap_closed_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 21,
+      "table_name": "weeks"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "worksite_holidays"
+    },
+    {
+      "column_name": "holiday_date",
+      "data_type": "date",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "worksite_holidays"
+    },
+    {
+      "column_name": "name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "worksite_holidays"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "worksite_holidays"
+    },
+    {
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "worksite_memberships"
+    },
+    {
+      "column_name": "worksite_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "worksite_memberships"
+    },
+    {
+      "column_name": "is_worksite_admin",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "worksite_memberships"
+    },
+    {
+      "column_name": "granted_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 4,
+      "table_name": "worksite_memberships"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 5,
+      "table_name": "worksite_memberships"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "worksite_memberships"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "ordinal_position": 1,
+      "table_name": "worksites"
+    },
+    {
+      "column_name": "code",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 2,
+      "table_name": "worksites"
+    },
+    {
+      "column_name": "name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "ordinal_position": 3,
+      "table_name": "worksites"
+    },
+    {
+      "column_name": "is_active",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "ordinal_position": 4,
+      "table_name": "worksites"
+    },
+    {
+      "column_name": "created_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "ordinal_position": 5,
+      "table_name": "worksites"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 6,
+      "table_name": "worksites"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "ordinal_position": 7,
+      "table_name": "worksites"
+    }
+  ]
+}

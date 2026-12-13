@@ -10,7 +10,7 @@
 
 ## Deployment dependency
 
-Apply registered Drizzle migration `0044_leader_nonexecution_observation` through the authorized migration runner BEFORE publishing the UI/server changes. The old database still rejects missing standard justifications; frontend-only publication is not sufficient.
+Apply registered Drizzle migration `0007_leader_nonexecution_observation` through the authorized migration runner BEFORE publishing the UI/server changes. This was formerly the never-applied `0044` and was renumbered after the read-only baseline reconciliation of 2026-12-13. The old database still rejects missing standard justifications; frontend-only publication is not sufficient.
 
 Do not use Lovable AI or execute untracked DDL through `query_database`. The migration patches checked fragments of the live function definitions and stops on drift instead of replacing unrelated fixes. Run transactionally; record its normal migration journal entry. No production DDL/data writes were made during implementation.
 

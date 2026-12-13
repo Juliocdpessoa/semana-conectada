@@ -1,0 +1,301 @@
+{
+  "sourceCommit": "34c81e5",
+  "entries": [
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1790208000000,
+      "tag": "0007_operational_history_archive",
+      "breakpoints": true,
+      "sha256": "db2333e25be4dbbe9139ffba6285939e35609ce7ebed9cb92da88b7d781215d0"
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1790253000000,
+      "tag": "0008_sap_week_closure_control",
+      "breakpoints": true,
+      "sha256": "4fca954efe4f78264f618259c9d63f90fa68e7e1bea2c6c463af50dcbc13b750"
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1790253060000,
+      "tag": "0009_add_operation_history_source",
+      "breakpoints": true,
+      "sha256": "ca675db5a2b344ddd7717f063b3b7c73f56c29bba31872f18eb38a97068dd7b1"
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1790253120000,
+      "tag": "0010_track_operation_pt_color",
+      "breakpoints": true,
+      "sha256": "dae4c3494e14fd816e782ac31adf8a6a03d29be0bb422259630d210506859cd2"
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1790330400000,
+      "tag": "0011_allow_operation_pt_number",
+      "breakpoints": true,
+      "sha256": "acf510ace4dc1237d18855ba2ef4752e2dbf19bf34bd071827d1cb7cdd9fa3ad"
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1791547200000,
+      "tag": "0012_activity_sap_filter_pagination",
+      "breakpoints": true,
+      "sha256": "02277c67fe9fb69a9f25ed070a5209786059b46f230f528f08790faaa35b215c"
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1791979200000,
+      "tag": "0013_cache_activity_read_access",
+      "breakpoints": true,
+      "sha256": "3c691c00dcf41f5e47c2312ad5eb640a3ce365f345fa2b862c9241e2f625c180"
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1792670400000,
+      "tag": "0014_weekly_realization",
+      "breakpoints": true,
+      "sha256": "2de1661c40f363ef5061771ffaa36c38ae6ac2ec50f8a33bace07dc5d514db19"
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1792681200000,
+      "tag": "0015_weekly_rs_analysis",
+      "breakpoints": true,
+      "sha256": "5e48214e6f476e36d8eb3ba153c9a58dac9f19a3932cf244afe86019850cdc54"
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1792692000000,
+      "tag": "0016_activity_daily_capacity",
+      "breakpoints": true,
+      "sha256": "a632f09ff08e7337a4be6a01351fb8b8733a5734724b4f37e510b1c6e0ec2a8d"
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1792695600000,
+      "tag": "0017_rs_excluded_centers",
+      "breakpoints": true,
+      "sha256": "d1cd7915e0003dc83e1aaa3b19e0205cdadc7e8b94d950047d8455bb289b79a5"
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1792699200000,
+      "tag": "0018_rs_confirmation_cap",
+      "breakpoints": true,
+      "sha256": "361ac145aec37a5da0770ac833478654a4f210af95c702cb22ffba2991ea8ede"
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1792756800000,
+      "tag": "0019_sap_progress",
+      "breakpoints": true,
+      "sha256": "f244480273e6b07e50547fa2afe3e25036414eb77e0978cce1334de7ce716759"
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1792760400000,
+      "tag": "0020_ignore_empty_progress_rows",
+      "breakpoints": true,
+      "sha256": "8f68b3456ad22f6adcf77a1d05951ae9d332023d8c434244c1d021ba8401335b"
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1792764000000,
+      "tag": "0021_availability_history_details",
+      "breakpoints": true,
+      "sha256": "32691317d91bcfd716bae9046e30574ddd17496137ba1d1f99a14fde5c8e35b7"
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1792767600000,
+      "tag": "0022_weekly_rs_archive",
+      "breakpoints": true,
+      "sha256": "8eec0889cb831af55f02be6e17f4eb86b22989acf40068598c0da17042ab50f2"
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1792843200000,
+      "tag": "0023_rs_exclude_hidrojat",
+      "breakpoints": true,
+      "sha256": "4dd4b63f13ee1b6b96f105606c74b449aa6272def47c14c6c03d117f06aef31c"
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1792857600000,
+      "tag": "0024_rs_official_program_base",
+      "breakpoints": true,
+      "sha256": "7605625f2be8ec022a9326bc93ebc7fc75e5646b1f374294ecaaf3bcb948f54a"
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1792890000000,
+      "tag": "0025_monthly_rs_selection",
+      "breakpoints": true,
+      "sha256": "b2189da35094a1cb15ff64ed8a65542861c1dbff1a4b4e829fb6355e3c73152d"
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1792893600000,
+      "tag": "0026_automatic_local_backup",
+      "breakpoints": true,
+      "sha256": "293999b388a9bdddf1bc675ffddec29a170e358cf003882fd12470116eb0a16b"
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1792929600000,
+      "tag": "0027_fix_sap_programming_identity",
+      "breakpoints": true,
+      "sha256": "05418ac509bab805b9d090bb9ca320c08565bc11be8a58d66ecc61af7f5de931"
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1793016000000,
+      "tag": "0028_operation_activity_read_view",
+      "breakpoints": true,
+      "sha256": "9478616f42d39eec16ad7329a47df263e26c7509bb9ecd7937f6a80412757a7c"
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1793026800000,
+      "tag": "0029_rs_center_pending_tasks",
+      "breakpoints": true,
+      "sha256": "610d28f14790996f5348dbaac70b6b70fa0674521537b4bf29e79dad4838b0e7"
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1793113200000,
+      "tag": "0030_rs_pending_hours",
+      "breakpoints": true,
+      "sha256": "f3b5949d17d581a46eb157835e163e3411ec69fc3ee52f827070a909646946a1"
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1793124000000,
+      "tag": "0031_rs_serviari_iari",
+      "breakpoints": true,
+      "sha256": "2359ceb5e37c27511a522038f735d1f7c85cdc0d96298f4ae24920f8d2f0afc5"
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1793372400000,
+      "tag": "0032_employee_logical_delete",
+      "breakpoints": true,
+      "sha256": "130fa9739ff5ce7080a9830316c74fd5480287c6af3bef5722b0491acf206ec1"
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1793383200000,
+      "tag": "0033_editable_activity_libra",
+      "breakpoints": true,
+      "sha256": "44b8fc29344219330e056e221fabd4365c5243bec5415f99042fa27ae07fff96"
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1793386800000,
+      "tag": "0034_operation_edit_libra",
+      "breakpoints": true,
+      "sha256": "d5c051a55016c2c4e6040069d1b816c1b11f4e2d3ab4d354060a07f21b8550b0"
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1793390400000,
+      "tag": "0035_admin_password_reset",
+      "breakpoints": true,
+      "sha256": "f3c6125f9de05cfed36e2909e103030624c0b40de5c97874196c356d64ef4710"
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1793394000000,
+      "tag": "0036_fix_password_reset_auth_transaction",
+      "breakpoints": true,
+      "sha256": "f94b57f74dd36a7a070e2c789618248cd34a04081bb1668684664aa2dbe93e2d"
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1793880000000,
+      "tag": "0037_atomic_overtime_decision",
+      "breakpoints": true,
+      "sha256": "7fb203c0c8a151f9f8d33344e01583b4adfa4fc715459b04ec922c851180fbf4"
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1794312000000,
+      "tag": "0038_confined_space_filter",
+      "breakpoints": true,
+      "sha256": "9e376d84fc469d7ad68341d16172ac751548e8b07635daecdc7d4a26b671428a"
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1794319200000,
+      "tag": "0039_overtime_pt",
+      "breakpoints": true,
+      "sha256": "ba7da29c64819c6cee409a3a8eacb307ee4e37c60a0e766dfe3331b752c40a4b"
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1794322800000,
+      "tag": "0040_scale_overtime_pt",
+      "breakpoints": true,
+      "sha256": "503ebe533f99cdb352cc79b44c1eb9b1ccff9f9a8d3d41c1a6d423ee5698447d"
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1794326400000,
+      "tag": "0041_overtime_pt_filter",
+      "breakpoints": true,
+      "sha256": "84dffce0865ac25c221ae69401693de5d4ad4a1daa8734a4dafbb92ebec5fe17"
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1794330000000,
+      "tag": "0042_overtime_missing_pt_filter",
+      "breakpoints": true,
+      "sha256": "3d0bbf314418dfa9fadf321b1a9dad4ee3a5681d23ed39770179eca9ab602344"
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1794333600000,
+      "tag": "0043_overtime_pt_dropdown",
+      "breakpoints": true,
+      "sha256": "69e6cf8bcb299600ae6e6b8c8b395816e6dafcd6b3b288f084635abdcff65984"
+    }
+  ]
+}

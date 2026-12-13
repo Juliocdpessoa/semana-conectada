@@ -1,0 +1,321 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1789730835375,
+      "tag": "0000_activity_location_filter",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1789739765074,
+      "tag": "0001_operation_access_preparation_weeks",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1789748306195,
+      "tag": "0002_allow_operation_update_activities",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1789748698662,
+      "tag": "0003_fix_operation_pt_status_updates",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1789748728210,
+      "tag": "0004_preserve_activity_notes_for_operation_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1789748833231,
+      "tag": "0005_activity_empty_location_filter",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1789749242889,
+      "tag": "0006_align_operation_activity_status_trigger",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1790208000000,
+      "tag": "0007_operational_history_archive",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1790253000000,
+      "tag": "0008_sap_week_closure_control",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1790253060000,
+      "tag": "0009_add_operation_history_source",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1790253120000,
+      "tag": "0010_track_operation_pt_color",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1790330400000,
+      "tag": "0011_allow_operation_pt_number",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1791547200000,
+      "tag": "0012_activity_sap_filter_pagination",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1791979200000,
+      "tag": "0013_cache_activity_read_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1792670400000,
+      "tag": "0014_weekly_realization",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1792681200000,
+      "tag": "0015_weekly_rs_analysis",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1792692000000,
+      "tag": "0016_activity_daily_capacity",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1792695600000,
+      "tag": "0017_rs_excluded_centers",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1792699200000,
+      "tag": "0018_rs_confirmation_cap",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1792756800000,
+      "tag": "0019_sap_progress",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1792760400000,
+      "tag": "0020_ignore_empty_progress_rows",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1792764000000,
+      "tag": "0021_availability_history_details",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1792767600000,
+      "tag": "0022_weekly_rs_archive",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1792843200000,
+      "tag": "0023_rs_exclude_hidrojat",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1792857600000,
+      "tag": "0024_rs_official_program_base",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1792890000000,
+      "tag": "0025_monthly_rs_selection",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1792893600000,
+      "tag": "0026_automatic_local_backup",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1792929600000,
+      "tag": "0027_fix_sap_programming_identity",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1793016000000,
+      "tag": "0028_operation_activity_read_view",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1793026800000,
+      "tag": "0029_rs_center_pending_tasks",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1793113200000,
+      "tag": "0030_rs_pending_hours",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1793124000000,
+      "tag": "0031_rs_serviari_iari",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1793372400000,
+      "tag": "0032_employee_logical_delete",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1793383200000,
+      "tag": "0033_editable_activity_libra",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1793386800000,
+      "tag": "0034_operation_edit_libra",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1793390400000,
+      "tag": "0035_admin_password_reset",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1793394000000,
+      "tag": "0036_fix_password_reset_auth_transaction",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1793880000000,
+      "tag": "0037_atomic_overtime_decision",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1794312000000,
+      "tag": "0038_confined_space_filter",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1794319200000,
+      "tag": "0039_overtime_pt",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1794322800000,
+      "tag": "0040_scale_overtime_pt",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1794326400000,
+      "tag": "0041_overtime_pt_filter",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1794330000000,
+      "tag": "0042_overtime_missing_pt_filter",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1794333600000,
+      "tag": "0043_overtime_pt_dropdown",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796997600000,
+      "tag": "0044_leader_nonexecution_observation",
+      "breakpoints": true
+    }
+  ]
+}

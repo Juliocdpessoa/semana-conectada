@@ -63,7 +63,7 @@ test("migration systems share exclusion and only update future capture rules", (
     "utf8",
   );
   const drizzle = readFileSync(
-    new URL("../drizzle/migrations/0023_rs_exclude_hidrojat.sql", import.meta.url),
+    new URL("../drizzle/legacy-migrations-20261213/0023_rs_exclude_hidrojat.sql", import.meta.url),
     "utf8",
   );
   assert.equal(sql.replace(/\r\n/g, "\n"), drizzle.replace(/\r\n/g, "\n"));

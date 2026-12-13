@@ -124,7 +124,7 @@ test("read-only backend protects worksite, duplicate selection and frozen source
   assert.equal(
     sql,
     fs.readFileSync(
-      new URL("../drizzle/migrations/0025_monthly_rs_selection.sql", import.meta.url),
+      new URL("../drizzle/legacy-migrations-20261213/0025_monthly_rs_selection.sql", import.meta.url),
       "utf8",
     ),
   );

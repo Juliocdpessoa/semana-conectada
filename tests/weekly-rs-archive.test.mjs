@@ -5,7 +5,7 @@ const read = (path) =>
   readFileSync(new URL("../" + path, import.meta.url), "utf8").replaceAll("\r\n", "\n");
 const sql = read("supabase/migrations/20261023150000_weekly_rs_archive.sql");
 test("both migration systems carry the same archive definition", () => {
-  assert.equal(sql.trim(), read("drizzle/migrations/0022_weekly_rs_archive.sql").trim());
+  assert.equal(sql.trim(), read("drizzle/legacy-migrations-20261213/0022_weekly_rs_archive.sql").trim());
 });
 test("archive retains sources and prohibits changes to official versions", () => {
   assert.match(sql, /UNIQUE\(week_id,version\)/);

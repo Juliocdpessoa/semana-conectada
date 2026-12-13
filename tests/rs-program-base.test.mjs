@@ -70,7 +70,7 @@ test("migration parity, access, source history, confirmation cap and archive rul
   assert.equal(
     sql,
     fs.readFileSync(
-      new URL("../drizzle/migrations/0024_rs_official_program_base.sql", import.meta.url),
+      new URL("../drizzle/legacy-migrations-20261213/0024_rs_official_program_base.sql", import.meta.url),
       "utf8",
     ),
   );
