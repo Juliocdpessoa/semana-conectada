@@ -1,0 +1,1 @@
+-- Registration-only marker: the migrator applies the existing pending 0007_leader_nonexecution_observation.sql exactly once before recording this empty marker.

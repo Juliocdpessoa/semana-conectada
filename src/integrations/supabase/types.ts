@@ -2902,6 +2902,10 @@ export type Database = {
         Returns: Json
       }
       is_approved: { Args: { _user_id: string }; Returns: boolean }
+      is_exclusive_activity_leader: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       is_global_admin: { Args: { _user_id: string }; Returns: boolean }
       is_scale_non_working_day: {
         Args: { p_date: string; p_worksite_id: string }

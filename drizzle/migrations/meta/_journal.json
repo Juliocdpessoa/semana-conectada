@@ -57,6 +57,13 @@
       "when": 1796997600000,
       "tag": "0007_leader_nonexecution_observation",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797199114363,
+      "tag": "0008_record_pending_leader_rule",
+      "breakpoints": true
     }
   ]
 }
