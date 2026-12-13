@@ -28,7 +28,7 @@ export type Database = {
           observation: string | null
           order_number: string | null
           pbs: string | null
-          planning_data: NonNullable<Json>
+          planning_data: Json
           pt_color: string | null
           pt_number: string | null
           release_type: string | null
@@ -50,7 +50,6 @@ export type Database = {
           week_id: string
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           area?: string | null
           created_at?: string
@@ -64,7 +63,7 @@ export type Database = {
           observation?: string | null
           order_number?: string | null
           pbs?: string | null
-          planning_data?: NonNullable<Json>
+          planning_data?: Json
           pt_color?: string | null
           pt_number?: string | null
           release_type?: string | null
@@ -99,7 +98,7 @@ export type Database = {
           observation?: string | null
           order_number?: string | null
           pbs?: string | null
-          planning_data?: NonNullable<Json>
+          planning_data?: Json
           pt_color?: string | null
           pt_number?: string | null
           release_type?: string | null
@@ -146,7 +145,6 @@ export type Database = {
           updated_by: string | null
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           date_edit_cutoff?: string
           id?: boolean
@@ -180,14 +178,13 @@ export type Database = {
           changed_by_name: string | null
           changed_by_user_id: string | null
           id: string
-          new_values: NonNullable<Json>
-          previous_values: NonNullable<Json>
+          new_values: Json
+          previous_values: Json
           sync_error: string | null
           sync_status: Database["public"]["Enums"]["sync_status"] | null
           week_id: string
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           activity_id: string
           change_source?: Database["public"]["Enums"]["change_source"]
@@ -196,8 +193,8 @@ export type Database = {
           changed_by_name?: string | null
           changed_by_user_id?: string | null
           id?: string
-          new_values?: NonNullable<Json>
-          previous_values?: NonNullable<Json>
+          new_values?: Json
+          previous_values?: Json
           sync_error?: string | null
           sync_status?: Database["public"]["Enums"]["sync_status"] | null
           week_id: string
@@ -211,8 +208,8 @@ export type Database = {
           changed_by_name?: string | null
           changed_by_user_id?: string | null
           id?: string
-          new_values?: NonNullable<Json>
-          previous_values?: NonNullable<Json>
+          new_values?: Json
+          previous_values?: Json
           sync_error?: string | null
           sync_status?: Database["public"]["Enums"]["sync_status"] | null
           week_id?: string
@@ -251,7 +248,6 @@ export type Database = {
           planned_activity_id: string
           week_id: string
         }
-        ComputedFields: never
         Insert: {
           id?: string
           immediate_activity_id: string
@@ -294,20 +290,19 @@ export type Database = {
       }
       activity_page_configs: {
         Row: {
-          fields: NonNullable<Json>
+          fields: Json
           mode: string
-          statuses: NonNullable<Json>
+          statuses: Json
           updated_at: string
           updated_by: string | null
           updated_by_name: string | null
           version: number
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
-          fields: NonNullable<Json>
+          fields: Json
           mode: string
-          statuses: NonNullable<Json>
+          statuses: Json
           updated_at?: string
           updated_by?: string | null
           updated_by_name?: string | null
@@ -315,9 +310,9 @@ export type Database = {
           worksite_id: string
         }
         Update: {
-          fields?: NonNullable<Json>
+          fields?: Json
           mode?: string
-          statuses?: NonNullable<Json>
+          statuses?: Json
           updated_at?: string
           updated_by?: string | null
           updated_by_name?: string | null
@@ -334,128 +329,47 @@ export type Database = {
           },
         ]
       }
-      activity_reprogrammings: {
-        Row: {
-          activity_id: string
-          actor_id: string
-          actor_name: string
-          changed_at: string
-          id: string
-          new_date: string | null
-          previous_date: string | null
-          reason: string
-          week_id: string
-          worksite_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          activity_id: string
-          actor_id: string
-          actor_name: string
-          changed_at?: string
-          id?: string
-          new_date?: string | null
-          previous_date?: string | null
-          reason: string
-          week_id: string
-          worksite_id: string
-        }
-        Update: {
-          activity_id?: string
-          actor_id?: string
-          actor_name?: string
-          changed_at?: string
-          id?: string
-          new_date?: string | null
-          previous_date?: string | null
-          reason?: string
-          week_id?: string
-          worksite_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "activity_reprogrammings_activity_id_fkey"
-            columns: ["activity_id"]
-            isOneToOne: false
-            referencedRelation: "activities"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "activity_reprogrammings_week_id_fkey"
-            columns: ["week_id"]
-            isOneToOne: false
-            referencedRelation: "weeks"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "activity_reprogrammings_worksite_id_fkey"
-            columns: ["worksite_id"]
-            isOneToOne: false
-            referencedRelation: "worksites"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       app_access_diagnostics: {
         Row: {
           actor_id: string | null
-          app_release: string | null
           attempts: number
           build: string
           category: string
           client_id: string
-          client_occurred_at: string | null
-          client_online: boolean | null
           elapsed_ms: number
           frames: string[]
           id: string
-          realtime_close_code: number | null
-          realtime_reason: string | null
           received_at: string
           route: string
           stage: string
-          tab_visibility: string | null
           worksite_id: string | null
         }
-        ComputedFields: never
         Insert: {
           actor_id?: string | null
-          app_release?: string | null
           attempts: number
           build: string
           category: string
           client_id: string
-          client_occurred_at?: string | null
-          client_online?: boolean | null
           elapsed_ms: number
           frames?: string[]
           id: string
-          realtime_close_code?: number | null
-          realtime_reason?: string | null
           received_at?: string
           route: string
           stage: string
-          tab_visibility?: string | null
           worksite_id?: string | null
         }
         Update: {
           actor_id?: string | null
-          app_release?: string | null
           attempts?: number
           build?: string
           category?: string
           client_id?: string
-          client_occurred_at?: string | null
-          client_online?: boolean | null
           elapsed_ms?: number
           frames?: string[]
           id?: string
-          realtime_close_code?: number | null
-          realtime_reason?: string | null
           received_at?: string
           route?: string
           stage?: string
-          tab_visibility?: string | null
           worksite_id?: string | null
         }
         Relationships: [
@@ -475,59 +389,10 @@ export type Database = {
           },
         ]
       }
-      app_performance_samples: {
-        Row: {
-          actor_id: string | null
-          build: string
-          duration_ms: number
-          id: string
-          operation: string
-          received_at: string
-          success: boolean
-          worksite_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          actor_id?: string | null
-          build: string
-          duration_ms: number
-          id?: string
-          operation: string
-          received_at?: string
-          success: boolean
-          worksite_id?: string | null
-        }
-        Update: {
-          actor_id?: string | null
-          build?: string
-          duration_ms?: number
-          id?: string
-          operation?: string
-          received_at?: string
-          success?: boolean
-          worksite_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "app_performance_samples_actor_id_fkey"
-            columns: ["actor_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "app_performance_samples_worksite_id_fkey"
-            columns: ["worksite_id"]
-            isOneToOne: false
-            referencedRelation: "worksites"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       continuous_activities: {
         Row: {
           created_at: string
-          data: NonNullable<Json>
+          data: Json
           id: string
           record_key: string
           source_data: Json | null
@@ -540,10 +405,9 @@ export type Database = {
           version: number
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
-          data: NonNullable<Json>
+          data: Json
           id?: string
           record_key: string
           source_data?: Json | null
@@ -558,7 +422,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          data?: NonNullable<Json>
+          data?: Json
           id?: string
           record_key?: string
           source_data?: Json | null
@@ -593,7 +457,6 @@ export type Database = {
           record_id: string | null
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           actor?: string | null
           actor_name?: string | null
@@ -637,7 +500,6 @@ export type Database = {
           version: number
           worksite_id: string | null
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           created_by_email?: string
@@ -713,7 +575,6 @@ export type Database = {
           updated_by_user_id: string | null
           worksite_id: string | null
         }
-        ComputedFields: never
         Insert: {
           address?: string | null
           admission_date: string
@@ -776,7 +637,6 @@ export type Database = {
           requested_at: string
           week_id: string
         }
-        ComputedFields: never
         Insert: {
           attempts?: number
           basis_version: number
@@ -811,7 +671,6 @@ export type Database = {
           sha256: string
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           payload: string
           sha256: string
@@ -842,7 +701,6 @@ export type Database = {
           token_hash: string
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -877,7 +735,6 @@ export type Database = {
           sha256: string
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           job_id: string
           sha256: string
@@ -917,7 +774,6 @@ export type Database = {
           week_id: string | null
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           basis_version: number
           captured_at?: string
@@ -969,18 +825,17 @@ export type Database = {
           archive_id: string
           archived_at: string
           id: number
-          payload: NonNullable<Json>
+          payload: Json
           record_date: string
           source_id: string
           source_type: string
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           archive_id: string
           archived_at?: string
           id?: number
-          payload: NonNullable<Json>
+          payload: Json
           record_date: string
           source_id: string
           source_type: string
@@ -990,7 +845,7 @@ export type Database = {
           archive_id?: string
           archived_at?: string
           id?: number
-          payload?: NonNullable<Json>
+          payload?: Json
           record_date?: string
           source_id?: string
           source_type?: string
@@ -1026,7 +881,6 @@ export type Database = {
           status: string
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           cutoff_date: string
           finalized_at?: string | null
@@ -1072,7 +926,6 @@ export type Database = {
           request_id: string
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           changed_at?: string
           changed_by?: string | null
@@ -1135,7 +988,6 @@ export type Database = {
           week_id: string | null
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           activity_id?: string | null
           batch_id?: string | null
@@ -1262,7 +1114,6 @@ export type Database = {
           reset_id: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           actor_id: string
           actor_name?: string | null
@@ -1289,7 +1140,6 @@ export type Database = {
           transaction_id: number
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           reset_id: string
           transaction_id: number
@@ -1314,7 +1164,6 @@ export type Database = {
           updated_at: string
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           approval_status?: Database["public"]["Enums"]["approval_status"]
           approved_at?: string | null
@@ -1347,42 +1196,6 @@ export type Database = {
           },
         ]
       }
-      sap_confirmation_import_receipts: {
-        Row: {
-          actor_id: string
-          created_at: string
-          payload_hash: string
-          request_id: string
-          result: NonNullable<Json>
-          week_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          actor_id: string
-          created_at?: string
-          payload_hash: string
-          request_id: string
-          result: NonNullable<Json>
-          week_id: string
-        }
-        Update: {
-          actor_id?: string
-          created_at?: string
-          payload_hash?: string
-          request_id?: string
-          result?: NonNullable<Json>
-          week_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "sap_confirmation_import_receipts_week_id_fkey"
-            columns: ["week_id"]
-            isOneToOne: false
-            referencedRelation: "weeks"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       sap_confirmation_imports: {
         Row: {
           id: string
@@ -1396,7 +1209,6 @@ export type Database = {
           week_id: string
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           id?: string
           imported_at?: string
@@ -1463,7 +1275,6 @@ export type Database = {
           work_center: string | null
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           actual_end_date?: string | null
           actual_start_date?: string | null
@@ -1471,7 +1282,7 @@ export type Database = {
           confirmation: string
           created_at?: string
           description?: string | null
-          has_confirmation?: never
+          has_confirmation?: boolean | null
           id?: string
           import_id: string
           normal_duration?: number | null
@@ -1495,7 +1306,7 @@ export type Database = {
           confirmation?: string
           created_at?: string
           description?: string | null
-          has_confirmation?: never
+          has_confirmation?: boolean | null
           id?: string
           import_id?: string
           normal_duration?: number | null
@@ -1550,7 +1361,6 @@ export type Database = {
           week_id: string
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           action: string
           changed_at?: string
@@ -1614,7 +1424,6 @@ export type Database = {
           weekdays: number[]
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           created_by_email?: string
@@ -1699,9 +1508,7 @@ export type Database = {
           updated_by_user_id: string | null
           version: number
           worksite_id: string
-          sync_overtime_from_scale_row: undefined | null
         }
-        ComputedFields: "sync_overtime_from_scale_row"
         Insert: {
           batch_id?: string | null
           cancelled_at?: string | null
@@ -1800,7 +1607,7 @@ export type Database = {
       }
       sharepoint_config: {
         Row: {
-          column_mapping: NonNullable<Json>
+          column_mapping: Json
           drive_id: string | null
           enabled: boolean
           id: number
@@ -1812,9 +1619,8 @@ export type Database = {
           updated_by: string | null
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
-          column_mapping?: NonNullable<Json>
+          column_mapping?: Json
           drive_id?: string | null
           enabled?: boolean
           id?: number
@@ -1827,7 +1633,7 @@ export type Database = {
           worksite_id?: string
         }
         Update: {
-          column_mapping?: NonNullable<Json>
+          column_mapping?: Json
           drive_id?: string | null
           enabled?: boolean
           id?: number
@@ -1859,11 +1665,10 @@ export type Database = {
           last_error: string | null
           next_retry_at: string | null
           operation: string
-          payload: NonNullable<Json>
+          payload: Json
           status: Database["public"]["Enums"]["sync_status"]
           worksite_id: string | null
         }
-        ComputedFields: never
         Insert: {
           activity_id?: string | null
           attempts?: number
@@ -1873,7 +1678,7 @@ export type Database = {
           last_error?: string | null
           next_retry_at?: string | null
           operation: string
-          payload?: NonNullable<Json>
+          payload?: Json
           status?: Database["public"]["Enums"]["sync_status"]
           worksite_id?: string | null
         }
@@ -1886,7 +1691,7 @@ export type Database = {
           last_error?: string | null
           next_retry_at?: string | null
           operation?: string
-          payload?: NonNullable<Json>
+          payload?: Json
           status?: Database["public"]["Enums"]["sync_status"]
           worksite_id?: string | null
         }
@@ -1914,7 +1719,6 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1931,22 +1735,21 @@ export type Database = {
       }
       weekly_capacity_journey: {
         Row: {
-          days: NonNullable<Json>
+          days: Json
           updated_at: string
           updated_by: string
           version: number
           week_id: string
         }
-        ComputedFields: never
         Insert: {
-          days: NonNullable<Json>
+          days: Json
           updated_at?: string
           updated_by?: string
           version?: number
           week_id: string
         }
         Update: {
-          days?: NonNullable<Json>
+          days?: Json
           updated_at?: string
           updated_by?: string
           version?: number
@@ -1964,7 +1767,7 @@ export type Database = {
       }
       weekly_capacity_journey_history: {
         Row: {
-          days: NonNullable<Json>
+          days: Json
           id: string
           updated_at: string
           updated_by: string
@@ -1972,9 +1775,8 @@ export type Database = {
           version: number
           week_id: string
         }
-        ComputedFields: never
         Insert: {
-          days: NonNullable<Json>
+          days: Json
           id?: string
           updated_at: string
           updated_by: string
@@ -1983,7 +1785,7 @@ export type Database = {
           week_id: string
         }
         Update: {
-          days?: NonNullable<Json>
+          days?: Json
           id?: string
           updated_at?: string
           updated_by?: string
@@ -1995,7 +1797,7 @@ export type Database = {
       }
       weekly_rs_availability: {
         Row: {
-          rows: NonNullable<Json>
+          rows: Json
           source_file_name: string | null
           updated_at: string
           updated_by: string
@@ -2003,9 +1805,8 @@ export type Database = {
           week_id: string
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
-          rows: NonNullable<Json>
+          rows: Json
           source_file_name?: string | null
           updated_at?: string
           updated_by: string
@@ -2014,7 +1815,7 @@ export type Database = {
           worksite_id: string
         }
         Update: {
-          rows?: NonNullable<Json>
+          rows?: Json
           source_file_name?: string | null
           updated_at?: string
           updated_by?: string
@@ -2041,7 +1842,7 @@ export type Database = {
       }
       weekly_rs_availability_history: {
         Row: {
-          rows: NonNullable<Json>
+          rows: Json
           source_file_name: string | null
           updated_at: string
           updated_by: string
@@ -2049,9 +1850,8 @@ export type Database = {
           week_id: string
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
-          rows: NonNullable<Json>
+          rows: Json
           source_file_name?: string | null
           updated_at?: string
           updated_by: string
@@ -2060,7 +1860,7 @@ export type Database = {
           worksite_id: string
         }
         Update: {
-          rows?: NonNullable<Json>
+          rows?: Json
           source_file_name?: string | null
           updated_at?: string
           updated_by?: string
@@ -2092,18 +1892,17 @@ export type Database = {
           id: number
           kind: string
           local: string | null
-          payload: NonNullable<Json>
+          payload: Json
           record_date: string | null
           source_id: string
         }
-        ComputedFields: never
         Insert: {
           closure_id: string
           evidence?: Json | null
           id?: never
           kind: string
           local?: string | null
-          payload: NonNullable<Json>
+          payload: Json
           record_date?: string | null
           source_id: string
         }
@@ -2113,7 +1912,7 @@ export type Database = {
           id?: never
           kind?: string
           local?: string | null
-          payload?: NonNullable<Json>
+          payload?: Json
           record_date?: string | null
           source_id?: string
         }
@@ -2130,18 +1929,17 @@ export type Database = {
       weekly_rs_closure_scopes: {
         Row: {
           closure_id: string
-          data: NonNullable<Json>
+          data: Json
           scope: string
         }
-        ComputedFields: never
         Insert: {
           closure_id: string
-          data: NonNullable<Json>
+          data: Json
           scope: string
         }
         Update: {
           closure_id?: string
-          data?: NonNullable<Json>
+          data?: Json
           scope?: string
         }
         Relationships: [
@@ -2162,14 +1960,13 @@ export type Database = {
           id: string
           reason: string
           rule_version: string
-          rules: NonNullable<Json>
-          summary: NonNullable<Json>
+          rules: Json
+          summary: Json
           version: number
           week_id: string
-          week_info: NonNullable<Json>
+          week_info: Json
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           closed_at?: string
           closed_by: string
@@ -2177,11 +1974,11 @@ export type Database = {
           id?: string
           reason: string
           rule_version: string
-          rules: NonNullable<Json>
-          summary: NonNullable<Json>
+          rules: Json
+          summary: Json
           version: number
           week_id: string
-          week_info: NonNullable<Json>
+          week_info: Json
           worksite_id: string
         }
         Update: {
@@ -2191,11 +1988,11 @@ export type Database = {
           id?: string
           reason?: string
           rule_version?: string
-          rules?: NonNullable<Json>
-          summary?: NonNullable<Json>
+          rules?: Json
+          summary?: Json
           version?: number
           week_id?: string
-          week_info?: NonNullable<Json>
+          week_info?: Json
           worksite_id?: string
         }
         Relationships: [
@@ -2218,7 +2015,7 @@ export type Database = {
       weekly_rs_program_base_history: {
         Row: {
           row_count: number
-          rows: NonNullable<Json>
+          rows: Json
           sheet_name: string
           source_file_name: string
           total_work: number
@@ -2229,10 +2026,9 @@ export type Database = {
           week_id: string
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           row_count: number
-          rows: NonNullable<Json>
+          rows: Json
           sheet_name: string
           source_file_name: string
           total_work: number
@@ -2245,7 +2041,7 @@ export type Database = {
         }
         Update: {
           row_count?: number
-          rows?: NonNullable<Json>
+          rows?: Json
           sheet_name?: string
           source_file_name?: string
           total_work?: number
@@ -2269,7 +2065,7 @@ export type Database = {
       weekly_rs_program_bases: {
         Row: {
           row_count: number
-          rows: NonNullable<Json>
+          rows: Json
           sheet_name: string
           source_file_name: string
           total_work: number
@@ -2280,10 +2076,9 @@ export type Database = {
           week_id: string
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           row_count: number
-          rows: NonNullable<Json>
+          rows: Json
           sheet_name: string
           source_file_name: string
           total_work: number
@@ -2296,7 +2091,7 @@ export type Database = {
         }
         Update: {
           row_count?: number
-          rows?: NonNullable<Json>
+          rows?: Json
           sheet_name?: string
           source_file_name?: string
           total_work?: number
@@ -2348,7 +2143,6 @@ export type Database = {
           start_date: string
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           activated_at?: string | null
           activated_by?: string | null
@@ -2412,7 +2206,6 @@ export type Database = {
           name: string
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           holiday_date: string
@@ -2444,7 +2237,6 @@ export type Database = {
           user_id: string
           worksite_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           granted_by?: string | null
@@ -2488,7 +2280,6 @@ export type Database = {
           name: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -2518,7 +2309,6 @@ export type Database = {
           happened_at: string | null
           user_id: string | null
         }
-        ComputedFields: never
         Relationships: []
       }
     }
@@ -2693,23 +2483,7 @@ export type Database = {
         Args: { p_week_id: string }
         Returns: Json
       }
-      get_activity_revision: {
-        Args: { p_week_id: string; p_worksite_id: string }
-        Returns: string
-      }
-      get_activity_sap_allocation_page: {
-        Args: { p_page?: number; p_page_size?: number; p_week_id: string }
-        Returns: Json
-      }
       get_activity_sap_progress: { Args: { p_week_id: string }; Returns: Json }
-      get_app_performance_dashboard: {
-        Args: { p_hours?: number }
-        Returns: Json
-      }
-      get_monthly_rs_repetition_weeks: {
-        Args: { p_local?: string; p_week_ids: string[]; p_worksite_id: string }
-        Returns: Json
-      }
       get_monthly_rs_weeks: {
         Args: { p_local?: string; p_week_ids: string[]; p_worksite_id: string }
         Returns: Json
@@ -2771,16 +2545,6 @@ export type Database = {
           p_local?: string
           p_offset?: number
           p_sources: Json
-        }
-        Returns: Json
-      }
-      get_rs_repetition_operational_details: {
-        Args: {
-          p_confirmation: string
-          p_limit?: number
-          p_offset?: number
-          p_version?: number
-          p_week_id: string
         }
         Returns: Json
       }
@@ -2856,15 +2620,6 @@ export type Database = {
         }
         Returns: Json
       }
-      get_weekly_rs_repetitions: {
-        Args: {
-          p_exclude?: boolean
-          p_local?: string
-          p_version?: number
-          p_week_id: string
-        }
-        Returns: Json
-      }
       get_weekly_rs_report: {
         Args: { p_local?: string; p_version?: number; p_week_id: string }
         Returns: Json
@@ -2890,15 +2645,6 @@ export type Database = {
       }
       import_sap_confirmations: {
         Args: { p_rows: Json; p_source_file_name: string; p_week_id: string }
-        Returns: Json
-      }
-      import_sap_confirmations_once: {
-        Args: {
-          p_request_id: string
-          p_rows: Json
-          p_source_file_name: string
-          p_week_id: string
-        }
         Returns: Json
       }
       is_approved: { Args: { _user_id: string }; Returns: boolean }
@@ -2943,20 +2689,13 @@ export type Database = {
         }
       }
       nexo_backup_poll: { Args: { p_token: string }; Returns: Json }
-      nexo_read_worksite_scope: {
-        Args: Record<PropertyKey, never>
-        Returns: string[]
-      }
       normalize_sap_identifier: { Args: { value: string }; Returns: string }
       operational_history_cutoff: {
         Args: { _reference_date?: string }
         Returns: string
       }
-      password_access_allowed: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
-      password_reset_state: { Args: Record<PropertyKey, never>; Returns: Json }
+      password_access_allowed: { Args: never; Returns: boolean }
+      password_reset_state: { Args: never; Returns: Json }
       patch_activity_planning_fields: { Args: { p_rows: Json }; Returns: Json }
       prepare_operational_archive: {
         Args: { _cutoff_date?: string; _worksite_id: string }
@@ -2966,10 +2705,7 @@ export type Database = {
           scale_change_count: number
         }[]
       }
-      process_nexo_backup_queue: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      process_nexo_backup_queue: { Args: never; Returns: undefined }
       record_app_access_diagnostic: {
         Args: {
           p_actor?: string
@@ -2980,26 +2716,6 @@ export type Database = {
           p_elapsed_ms: number
           p_frames: string[]
           p_id: string
-          p_route: string
-          p_stage: string
-        }
-        Returns: boolean
-      }
-      record_app_performance: {
-        Args: { p_duration_ms: number; p_operation: string; p_success: boolean }
-        Returns: boolean
-      }
-      record_app_realtime_diagnostic: {
-        Args: {
-          p_actor: string
-          p_attempts: number
-          p_build: string
-          p_category: string
-          p_client_id: string
-          p_elapsed_ms: number
-          p_frames: string[]
-          p_id: string
-          p_reason: string
           p_route: string
           p_stage: string
         }
@@ -3023,10 +2739,6 @@ export type Database = {
         Returns: boolean
       }
       rs_program_center: { Args: { p_center: string }; Returns: string }
-      rs_repetition_program: {
-        Args: { p_closure: string; p_week: string }
-        Returns: Json[]
-      }
       save_activity_page_config: {
         Args: {
           p_fields: Json
@@ -3065,20 +2777,9 @@ export type Database = {
         }
         Returns: Json
       }
-      set_nexo_user_approval: {
-        Args: {
-          p_approval_status: string
-          p_roles?: string[]
-          p_target_user_id: string
-        }
-        Returns: Json
-      }
       sync_overtime_from_scale_row: {
         Args: {
-          p_scale: Omit<
-            Database["public"]["Tables"]["scheduled_transport_requests"]["Row"],
-            Database["public"]["Tables"]["scheduled_transport_requests"]["ComputedFields"]
-          >
+          p_scale: Database["public"]["Tables"]["scheduled_transport_requests"]["Row"]
         }
         Returns: undefined
       }
