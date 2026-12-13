@@ -1,0 +1,21 @@
+# Exclusive leader: non-execution observation
+
+## Behaviour
+
+- Exactly the `leader` role: no standard-justification selector; `NÃO EXECUTADO` requires a nonblank observation, while `EXECUTADO` does not.
+- Other/combined roles retain their previous access and validation. No expansion of Operation permissions.
+- Single and bulk handlers derive roles from the authenticated user's `user_roles`, not a client flag. The database helper derives only `auth.uid()` and accepts no actor argument.
+- Existing standard classifications and immediate links survive a leader's update that stays `NÃO EXECUTADO`; changing to executed follows the existing clearing rules.
+- No historical task or audit backfill. Existing optimistic locking, responsibility, version and audit mechanisms remain in place.
+
+## Deployment dependency
+
+Apply registered Drizzle migration `0044_leader_nonexecution_observation` through the authorized migration runner BEFORE publishing the UI/server changes. The old database still rejects missing standard justifications; frontend-only publication is not sufficient.
+
+Do not use Lovable AI or execute untracked DDL through `query_database`. The migration patches checked fragments of the live function definitions and stops on drift instead of replacing unrelated fixes. Run transactionally; record its normal migration journal entry. No production DDL/data writes were made during implementation.
+
+## Validation
+
+- Unit/extracted-handler tests cover exclusive and mixed roles, single/bulk paths, blank observations, rejection of leader-supplied classifications, and unchanged other-role rules.
+- PostgreSQL/PGlite isolated execution against the read-only production function definitions: migration parses and runs; existing reason/link is preserved; new non-execution saves with null classification; whitespace and forged direct classification writes fail; executed saves without observation; planning/admin/manager keep classifying; Operation keeps its existing PT workflow; audit actor and observation plus version increments are retained. Reapplication stops on the drift guard.
+- Isolated harness: `.audit-tmp/leader-sql-tests/verify.mjs` with PGlite 0.6.3 downloaded only into that temporary directory; not an application dependency and never connected to production.

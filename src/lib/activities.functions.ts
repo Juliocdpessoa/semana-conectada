@@ -3,6 +3,7 @@ import { requireSupabaseAuth } from "@/lib/password-auth";
 import { z } from "zod";
 import { increasedCapacityOverloads, capacityWarningText, type ActivityCapacity } from "./activity-capacity";
 import {requiredReprogrammingChanges} from './activity-reprogramming';
+import {isExclusiveActivityLeader,activityLeaderReportError} from './activity-leader-report-policy';
 
 const updateSchema = z.object({
   activityId: z.string().uuid(),
@@ -84,15 +85,6 @@ export const updateActivity = createServerFn({ method: "POST" })
   .validator((data: unknown) => updateSchema.parse(data))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    if (REQUIRES_JUSTIFICATION.has(data.status) && !data.justification?.trim()) {
-      return { ok: false as const, error: "Justificativa é obrigatória para este status." };
-    }
-    const normalizedJustification = REQUIRES_JUSTIFICATION.has(data.status)
-      ? data.justification?.trim() || null
-      : null;
-    const requiresImmediateLink =
-      data.status === "NÃO EXECUTADO" && normalizedJustification?.startsWith("08 -");
-
     const { data: currentActivity, error: currentError } = await supabase
       .from("activities")
       .select("id, week_id, is_immediate, planning_data, status, justification, observation")
@@ -106,6 +98,15 @@ export const updateActivity = createServerFn({ method: "POST" })
       .eq("user_id", userId);
     if (actorRolesError) return { ok: false as const, error: actorRolesError.message };
     const roleNames = (actorRoles ?? []).map((row) => row.role);
+    const leaderOnly=isExclusiveActivityLeader(roleNames);
+    const leaderError=activityLeaderReportError(roleNames,data.status,data.justification,data.observation);
+    if(leaderError)return {ok:false as const,error:leaderError};
+    if(REQUIRES_JUSTIFICATION.has(data.status)&&!(leaderOnly&&data.status==='NÃO EXECUTADO')&&!data.justification?.trim()){
+      return {ok:false as const,error:'Justificativa é obrigatória para este status.'};
+    }
+    const normalizedJustification=leaderOnly&&data.status==='NÃO EXECUTADO'?null:
+      REQUIRES_JUSTIFICATION.has(data.status)?data.justification?.trim()||null:null;
+    const requiresImmediateLink=!leaderOnly&&data.status==='NÃO EXECUTADO'&&normalizedJustification?.startsWith('08 -');
     const canUseOperationWorkflow =
       roleNames.includes("operation") && OPERATION_WORKFLOW_STATUSES.has(data.status);
     const updateScope = activityUpdateScope(roleNames);
@@ -233,6 +234,9 @@ export const bulkUpdateActivities = createServerFn({ method: "POST" })
       .eq("user_id", userId);
     if (actorRolesError) return { ok: false as const, error: actorRolesError.message };
     const roleNames = (actorRoles ?? []).map((row) => row.role);
+    const leaderOnly=isExclusiveActivityLeader(roleNames);
+    const leaderError=activityLeaderReportError(roleNames,data.status,data.justification,data.observation);
+    if(leaderError)return {ok:false as const,error:leaderError};
     const canUseOperationWorkflow =
       roleNames.includes("operation") && OPERATION_WORKFLOW_STATUSES.has(data.status);
     const updateScope = activityUpdateScope(roleNames);
@@ -274,7 +278,7 @@ export const bulkUpdateActivities = createServerFn({ method: "POST" })
         return { ok: false as const, error: "Selecione uma justificativa de cancelamento válida." };
       }
     }
-    if (REQUIRES_JUSTIFICATION.has(data.status) && !data.justification?.trim()) {
+    if (REQUIRES_JUSTIFICATION.has(data.status) && !(leaderOnly&&data.status==='NÃO EXECUTADO') && !data.justification?.trim()) {
       return { ok: false as const, error: "Justificativa é obrigatória para este status." };
     }
 

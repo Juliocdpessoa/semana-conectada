@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
+import {isExclusiveActivityLeader} from '../src/lib/activity-leader-report-policy.ts';
 const page=readFileSync('src/routes/_authenticated/atividades.tsx','utf8');
 const sql=readFileSync('supabase/migrations/20261026120000_operation_activity_read_view.sql','utf8');
 const permissions=page.slice(page.indexOf('  const effectiveRoles ='),page.indexOf('  const isDateEditAdmin ='));
-const derive=new Function('session',stripTypeScriptTypes(permissions)+';return {canViewSap,canImportSap,canViewPlanningActivityData,canEditPlanningFields,canUpdateActivities,isOperationOnly};');
-const access=(roles)=>derive({roles});
+const derive=new Function('session','isExclusiveActivityLeader',stripTypeScriptTypes(permissions)+';return {canViewSap,canImportSap,canViewPlanningActivityData,canEditPlanningFields,canUpdateActivities,isOperationOnly};');
+const access=(roles)=>derive({roles},isExclusiveActivityLeader);
 test('Operation and Planning see the same Activities data',()=>{
  for(const role of ['operation','planning','admin']){
   assert.equal(access([role]).canViewSap,true);

@@ -1,5 +1,6 @@
 import { buildPlanningPatch, clearSavedPlanningDraft, visiblePlanningValue, confirmedPlanningSnapshot, type PlanningSnapshot } from "@/lib/activity-planning-patch";
 import { ContinuousActivities } from "@/components/continuous-activities";
+import {isExclusiveActivityLeader} from '@/lib/activity-leader-report-policy';
 import { ActivityObservationCell } from '@/components/activity-observation-cell';
 import {ReprogrammingHistory,ReprogrammingReasonDialog} from '@/components/activity-reprogramming';
 import {reprogrammingFilter,reprogrammingExport,reprogrammingExcelCell,type ReprogrammingEntry,type ReprogrammingFilter,type ReprogrammingChange} from '@/lib/activity-reprogramming';
@@ -915,7 +916,7 @@ function WeeklyActivitiesPage() {
   const filterStorageKey = `nexo:activity-filters:${session.userId}:${session.worksiteId}`;
   const effectiveRoles =
     session.roles.length > 0 ? session.roles : session.role ? [session.role] : [];
-  const isLeaderOnly = effectiveRoles.length === 1 && effectiveRoles[0] === "leader";
+  const isLeaderOnly = isExclusiveActivityLeader(effectiveRoles);
   const hasFullActivityUpdate = effectiveRoles.some((role) =>
     ["admin", "manager", "planning", "leader"].includes(role),
   );
@@ -3791,6 +3792,7 @@ function WeeklyActivitiesPage() {
       {editing && (
         <ApontarModal
           activity={editing}
+          leaderOnly={isLeaderOnly}
           canCancel={canEditPlanningFields}
           allowedStatuses={isOperationOnly ? OPERATION_WORKFLOW_STATUSES : undefined}
           statusOnly={isOperationOnly}
@@ -3804,6 +3806,7 @@ function WeeklyActivitiesPage() {
       {bulkOpen && (
         <BulkModal
           count={selected.size}
+          leaderOnly={isLeaderOnly}
           rows={allRows
             .filter((row) => selected.has(row.id))
             .map((row) => ({ id: row.id, expectedVersion: row.version }))}
@@ -3955,6 +3958,7 @@ function PlanningFieldsModal({
 
 function ApontarModal({
   activity,
+  leaderOnly = false,
   canCancel,
   allowedStatuses,
   statusOnly = false,
@@ -3962,6 +3966,7 @@ function ApontarModal({
   onSaved,
 }: {
   activity: ActivityRow;
+  leaderOnly?: boolean;
   canCancel: boolean;
   allowedStatuses?: ReadonlySet<string>;
   statusOnly?: boolean;
@@ -3985,12 +3990,17 @@ function ApontarModal({
     () => new Set(getLinkedImmediateIds(activity.planning_data)),
   );
   const call = useServerFn(updateActivity);
-  const needsJust = REQUIRES_JUSTIFICATION.has(status);
+  const needsJust = REQUIRES_JUSTIFICATION.has(status) && !(leaderOnly && status === 'NÃO EXECUTADO');
+  const needsObservation = leaderOnly && status === 'NÃO EXECUTADO';
   const needsImmediateLink =
-    status === "NÃO EXECUTADO" && justification === IMMEDIATE_JUSTIFICATION;
+    !leaderOnly && status === "NÃO EXECUTADO" && justification === IMMEDIATE_JUSTIFICATION;
 
   async function save() {
     if (saveInFlight.current) return;
+    if(needsObservation&&!observation.trim()){
+      toast.error('Informe nas observações o motivo da não execução.');
+      return;
+    }
     if (needsJust && !justification.trim()) {
       toast.error("Justificativa é obrigatória para este status.");
       return;
@@ -4007,7 +4017,7 @@ function ApontarModal({
         activityId: activity.id,
         expectedVersion: reportBaseline.current.version,
         status,
-        justification: justification.trim() || null,
+        justification: leaderOnly && status === 'NÃO EXECUTADO' ? null : justification.trim() || null,
         observation: observation.trim() || null,
         immediateActivityIds: needsImmediateLink ? Array.from(selectedImmediateIds) : [],
       };
@@ -4069,6 +4079,7 @@ function ApontarModal({
       description={
         statusOnly
           ? "Atualize o andamento da emissão da PT."
+          : leaderOnly ? "Registre o status e descreva nas observações o motivo da não execução."
           : "Registre status, justificativa e observações."
       }
       onClose={onClose}
@@ -4132,7 +4143,7 @@ function ApontarModal({
           </select>
         </Field>
 
-        {!statusOnly && (
+        {!statusOnly && !leaderOnly && (
           <Field label="Justificativa" required={needsJust}>
             <select
               value={needsJust ? justification : ""}
@@ -4181,8 +4192,9 @@ function ApontarModal({
         )}
 
         {!statusOnly && (
-          <Field label="Observações" hint="Você será registrado automaticamente como responsável.">
+          <Field label="Observações" required={needsObservation} hint={needsObservation ? 'Descreva o motivo da não execução. Você será registrado como responsável.' : 'Você será registrado automaticamente como responsável.'}>
             <textarea
+              required={needsObservation}
               value={observation}
               onChange={(e) => setObservation(e.target.value)}
               rows={3}
@@ -4494,6 +4506,7 @@ function MetaItem({ label, value }: { label: string; value: React.ReactNode }) {
 
 function BulkModal({
   count,
+  leaderOnly = false,
   rows,
   weekId,
   canCancel,
@@ -4503,6 +4516,7 @@ function BulkModal({
   onSaved,
 }: {
   count: number;
+  leaderOnly?: boolean;
   rows: { id: string; expectedVersion: number }[];
   weekId: string;
   canCancel: boolean;
@@ -4518,11 +4532,16 @@ function BulkModal({
   const [immediatePickerOpen, setImmediatePickerOpen] = useState(false);
   const [selectedImmediateIds, setSelectedImmediateIds] = useState<Set<string>>(new Set());
   const call = useServerFn(bulkUpdateActivities);
-  const needsJust = REQUIRES_JUSTIFICATION.has(status);
+  const needsJust = REQUIRES_JUSTIFICATION.has(status) && !(leaderOnly && status === 'NÃO EXECUTADO');
+  const needsObservation = leaderOnly && status === 'NÃO EXECUTADO';
   const needsImmediateLink =
-    status === "NÃO EXECUTADO" && justification === IMMEDIATE_JUSTIFICATION;
+    !leaderOnly && status === "NÃO EXECUTADO" && justification === IMMEDIATE_JUSTIFICATION;
 
   async function save() {
+    if(needsObservation&&!observation.trim()){
+      toast.error('Informe nas observações o motivo da não execução.');
+      return;
+    }
     if (needsJust && !justification.trim()) {
       toast.error("Justificativa é obrigatória para este status.");
       return;
@@ -4538,7 +4557,7 @@ function BulkModal({
         data: {
           rows,
           status,
-          justification: justification.trim() || null,
+          justification: leaderOnly && status === 'NÃO EXECUTADO' ? null : justification.trim() || null,
           observation: observation.trim() || null,
           immediateActivityIds: needsImmediateLink ? Array.from(selectedImmediateIds) : [],
         },
@@ -4554,7 +4573,7 @@ function BulkModal({
   return (
     <Modal
       title={`Apontar ${count} atividade(s) em lote`}
-      description="O mesmo status, justificativa e vínculo serão aplicados a todas."
+      description={leaderOnly ? 'O mesmo status e a observação serão aplicados a todas. Justificativas padrão existentes serão preservadas na não execução.' : 'O mesmo status, justificativa e vínculo serão aplicados a todas.'}
       onClose={onClose}
       footer={
         <>
@@ -4601,7 +4620,7 @@ function BulkModal({
             ))}
           </select>
         </Field>
-        {!statusOnly && (
+        {!statusOnly && !leaderOnly && (
           <Field label="Justificativa" required={needsJust}>
             <select
               value={needsJust ? justification : ""}
@@ -4648,8 +4667,9 @@ function BulkModal({
           </div>
         )}
         {!statusOnly && (
-          <Field label="Observação (opcional)">
+          <Field label={needsObservation ? 'Observação' : 'Observação (opcional)'} required={needsObservation} hint={needsObservation ? 'Descreva o motivo da não execução para as atividades selecionadas.' : undefined}>
             <textarea
+              required={needsObservation}
               value={observation}
               onChange={(e) => setObservation(e.target.value)}
               rows={2}

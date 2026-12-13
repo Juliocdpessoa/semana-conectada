@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import ts from 'typescript';
+import {isExclusiveActivityLeader,activityLeaderReportError} from '../src/lib/activity-leader-report-policy.ts';
 const source=fs.readFileSync(new URL('../src/lib/activities.functions.ts',import.meta.url),'utf8').replace(/\r\n/g,'\n');
 const start=source.indexOf('.handler(',source.indexOf('export const updateActivity'))+9;
 const end=source.indexOf('\n\nconst bulkSchema',start);
 assert.ok(start>=9&&end>start);
 const expression=source.slice(start,end).trim().slice(0,-2);
 const compiled=ts.transpileModule('const handler = '+expression+'; return handler;', {compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
-const handler=new Function('exports','REQUIRES_JUSTIFICATION','OPERATION_WORKFLOW_STATUSES','PLANNING_WORKFLOW_STATUSES','activityUpdateScope',compiled)({},new Set(),new Set(),new Set(),()=> 'full');
+const handler=new Function('exports','REQUIRES_JUSTIFICATION','OPERATION_WORKFLOW_STATUSES','PLANNING_WORKFLOW_STATUSES','activityUpdateScope','isExclusiveActivityLeader','activityLeaderReportError',compiled)({},new Set(),new Set(),new Set(),()=> 'full',isExclusiveActivityLeader,activityLeaderReportError);
 async function run(error,throws=false){
  let reads=0,writes=0;
  const db={from(table){const q={select(){return q},eq(){return q},maybeSingle(){return q},then(resolve,reject){
