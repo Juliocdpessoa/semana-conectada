@@ -28,12 +28,15 @@ test('all 37 untracked historical SQL files are preserved and excluded from acti
  const activeSql=readdirSync(new URL('../drizzle/migrations/',import.meta.url)).filter(name=>name.endsWith('.sql')).sort();
  assert.deepEqual(activeSql,journal.entries.map(e=>e.tag+'.sql').sort());
 });
-test('real Drizzle migration reader sees only the new leader rule as pending',()=>{
+test('real Drizzle migration reader sees leader rule registered once and no pending migration after application',()=>{
  const migrations=readMigrationFiles({migrationsFolder:new URL('../drizzle/migrations',import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,'$1')});
- const last=Math.max(...baseline.appliedLedger.map(r=>r.created_at));
+ const ledger=json(root+'leader-applied-ledger.json').entries;
+ assert.deepEqual(ledger.slice(0,7),baseline.appliedLedger);
+ const last=Math.max(...ledger.map(r=>r.created_at));
  const pending=migrations.filter(m=>m.folderMillis>last);
- assert.equal(pending.length,1);
- assert.equal(journal.entries.at(-1).idx,7);
- assert.equal(journal.entries.at(-1).tag,'0007_leader_nonexecution_observation');
- assert.ok(pending[0].sql.join('').includes('public.is_exclusive_activity_leader()'));
+ assert.equal(pending.length,0);
+ assert.equal(journal.entries[7].idx,7);
+ assert.equal(journal.entries[7].tag,'0007_leader_nonexecution_observation');
+ assert.equal(migrations.filter(m=>m.sql.join('').includes('CREATE OR REPLACE FUNCTION public.is_exclusive_activity_leader()')).length,1);
+ for(let i=7;i<ledger.length;i++)assert.equal(hash(read('drizzle/migrations/'+journal.entries[i].tag+'.sql')),ledger[i].hash);
 });

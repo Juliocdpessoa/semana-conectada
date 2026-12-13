@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-13",
+  "notes": "Independent read-only ledger verification after applying leader rule and registration-only marker.",
+  "entries": [
+    {
+      "created_at": 1789730835375,
+      "hash": "9e0654f3f03bc54922fce0f0cba8240cb09129af418c1c5c1797c149544a64e3",
+      "id": 1
+    },
+    {
+      "created_at": 1789739765074,
+      "hash": "2c9b3439e75177ca2b81f34ccd2a1aad29c1a3fc605d13ed52a4f5b5b99c1810",
+      "id": 2
+    },
+    {
+      "created_at": 1789748306195,
+      "hash": "88541550b8d7b2f641c0fc8bc578fb69b5bb021ed42c42a534129baa6b5222e1",
+      "id": 3
+    },
+    {
+      "created_at": 1789748698662,
+      "hash": "0dcb82d83d8bd17a1966eb59c59c59ad4b6a9cdeeafacc2435c0f67730a4e6d1",
+      "id": 4
+    },
+    {
+      "created_at": 1789748728210,
+      "hash": "4c360f4d2ebc91b51463fa39465e9f3f9ccc026a1d54a78ba550a551595c5b48",
+      "id": 5
+    },
+    {
+      "created_at": 1789748833231,
+      "hash": "226a0bf049c0c418a109959e40c405abb3a8eecae209953d65f1d44d038f21fe",
+      "id": 6
+    },
+    {
+      "created_at": 1789749242889,
+      "hash": "46c37206b57c45a6bc1191118ab1e8b532fe736f609e03baf261f3a76f8095d3",
+      "id": 7
+    },
+    {
+      "created_at": 1796997600000,
+      "hash": "a39e72f88215e3fb5d51ac70a297c598fcafa957584e744c12fa00112669e91b",
+      "id": 8
+    },
+    {
+      "created_at": 1797199114363,
+      "hash": "7afce5e7b2efb611fc8476ce89b8f1298806f6bca43f390d3a6a814ca7e4ea06",
+      "id": 9
+    }
+  ]
+}

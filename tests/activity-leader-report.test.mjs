@@ -54,7 +54,7 @@ test('both dialogs hide the standard reasons only for exclusive leaders, and mar
 test('migration is registered, caller-only, guarded and preserves original classification and immediate links',()=>{
  const sql=readFileSync(new URL('../drizzle/migrations/0007_leader_nonexecution_observation.sql',import.meta.url),'utf8');
  const journal=JSON.parse(readFileSync(new URL('../drizzle/migrations/meta/_journal.json',import.meta.url),'utf8'));
- assert.equal(journal.entries.at(-1).tag,'0007_leader_nonexecution_observation');
+ assert.equal(journal.entries[7].tag,'0007_leader_nonexecution_observation');
  assert.match(sql,/role<>'leader'/);assert.match(sql,/user_id=auth.uid\(\)/);
  assert.match(sql,/migration stopped/);assert.match(sql,/activities.status=''NÃO EXECUTADO'' THEN activities.justification/);
  assert.match(sql,/OLD.status=''NÃO EXECUTADO'' THEN OLD.justification/);
