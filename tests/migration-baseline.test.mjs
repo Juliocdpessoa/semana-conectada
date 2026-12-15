@@ -30,7 +30,7 @@ test('all 37 untracked historical SQL files are preserved and excluded from acti
 });
 test('real Drizzle migration reader sees leader rule registered once and no pending migration after application',()=>{
  const migrations=readMigrationFiles({migrationsFolder:new URL('../drizzle/migrations',import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,'$1')});
- const ledger=json(root+'leader-applied-ledger.json').entries;
+ const ledger=json(root+'live-ledger-20261215.json').entries;
  assert.deepEqual(ledger.slice(0,7),baseline.appliedLedger);
  const last=Math.max(...ledger.map(r=>r.created_at));
  const pending=migrations.filter(m=>m.folderMillis>last);

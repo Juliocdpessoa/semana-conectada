@@ -17,6 +17,8 @@ The justification-08 link only explains why a programmed task was not performed.
 
 ## Rollout gate
 
+Update 2026-12-15: the supported registered migration `0010_simple_immediate_reference` was applied once. Independent verification: only `register_simple_immediates` and `bulk_update_activity_reports` changed/added, no functions removed; all ten prior ledger rows unchanged. Both functions remain SECURITY INVOKER and linked immediates no longer receive an EXECUTADO update. AI application cost was 0.7 credit. The proposal below remains only as a test/reference artifact, outside the active queue; never apply it again.
+
 `drizzle/proposed/simple-immediate-reference.sql` is deliberately outside the active migration queue until application is authorized and coordinated with publication. Apply it through the supported registered migration mechanism before releasing the RPC-dependent form. Do not publish frontend alone. No production mutation or Lovable AI request was performed during this implementation.
 
 Validation includes the real old CHECK plus the deployed leader rule in isolated PostgreSQL, duplicate reuse in one/multiple submissions, preserved legacy values, atomic batch validation, role/password/site rejection and unchanged complete immediate row after justification-08 linking. Tests and production compilation are run separately. No production activity was edited for testing.
