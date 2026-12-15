@@ -71,6 +71,13 @@
       "when": 1797199978187,
       "tag": "0009_activity_nonexecution_observation_check",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797337592076,
+      "tag": "0010_simple_immediate_reference",
+      "breakpoints": true
     }
   ]
 }

@@ -3009,6 +3009,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      register_simple_immediates: {
+        Args: { p_items: Json; p_week_id: string }
+        Returns: Json
+      }
       reopen_sap_week: {
         Args: { p_reason: string; p_week_id: string }
         Returns: undefined
