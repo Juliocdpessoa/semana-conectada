@@ -3163,7 +3163,7 @@ function WeeklyActivitiesPage() {
                     <th className="px-2 py-2 text-left font-semibold">Tipo de Liberação</th>
                     <th className="px-2 py-2 text-left font-semibold">LIBRA</th>
                     <th className="px-2 py-2 text-left font-semibold">Data</th>
-                    <th className="px-2 py-2 text-left font-semibold">Status</th>
+                    <th className="w-64 min-w-64 max-w-64 px-2 py-2 text-left font-semibold">Status</th>
                     {isPlanning && <th className="w-60 min-w-60 max-w-60 px-2 py-2 text-left font-semibold">Observações</th>}
                     {canViewSap && (
                       <>
@@ -3292,8 +3292,13 @@ function WeeklyActivitiesPage() {
                           </Fragment>
                         );
                       })}
-                      <td className="px-2 py-2 align-top">
+                      <td className="w-64 min-w-64 max-w-64 px-2 py-2 align-top">
                         <StatusPill status={r.status} />
+                        {r.status === "NÃO EXECUTADO" && r.justification?.trim() && (
+                          <div className="mt-1 w-60 truncate text-[10px] leading-3 text-muted-foreground" title={r.justification}>
+                            {r.justification}
+                          </div>
+                        )}
                         {r.status === "CANCELADA" && r.justification && (
                           <div className="mt-1 max-w-44 text-[10px] leading-tight text-muted-foreground">
                             {r.justification}
@@ -3427,7 +3432,14 @@ function WeeklyActivitiesPage() {
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="min-w-0 max-w-full">
                     <StatusPill status={r.status} />
+                    {r.status === "NÃO EXECUTADO" && r.justification?.trim() && (
+                      <div className="mt-1 w-60 max-w-full truncate text-[10px] leading-3 text-muted-foreground" title={r.justification}>
+                        {r.justification}
+                      </div>
+                    )}
+                    </div>
                     {canViewSap && <SapStatusPill status={sapStatusForActivity(r)} />}
                   </div>
                   {canUpdateActivities && (
