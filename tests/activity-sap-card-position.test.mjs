@@ -10,6 +10,7 @@ test('completion card is in SAP section, not the operational KPI section',()=>{
   assert.match(sap,/label="Conclusão SAP · HH"/);
   assert.match(sap,/value=\{completionLabel\}/);
   assert.match(sap,/xl:grid-cols-9/);
-  assert.match(sap,/<\/>(?:\s*\})?(?:\s*\))?(?:\s*\})?\s*<KpiCard\s+label="Conclusão SAP · HH"/);
+  assert.match(sap,/<\/button>\}\s*<KpiCard\s+label="Conclusão SAP · HH"/);
+  assert.ok(sap.indexOf('label="Conclusão SAP · HH"')>sap.indexOf('label="Ordens imediatas"'));
   assert.equal(source.match(/label="Conclusão SAP · HH"/g).length,1);
 });

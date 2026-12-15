@@ -13,7 +13,7 @@ test('desktop observations immediately follow Status and precede SAP, matching h
  assert.ok(observation>body.indexOf('{r.specialty}'));
  assert.ok(observation>body.indexOf('<StatusPill status={r.status}'));
  assert.ok(observation<body.indexOf('<SapStatusPill'));
- assert.match(body,/<\/td>\s*\{isPlanning && <td[^>]*><div[^>]*><ActivityObservationCell value=\{r.observation\}\/><\/div><\/td>\}\s*\{canViewSap/);
+ assert.match(body,/<\/td>\s*\{isPlanning && <td[^>]*><div[^>]*><ActivityObservationCell value=\{r.observation\}\/><ActivityImmediateLinks[\s\S]*?\/><\/div><\/td>\}\s*\{canViewSap/);
  assert.ok(observation<body.indexOf('{r.reported_by_name'));
  assert.equal((body.match(/<ActivityObservationCell/g)??[]).length,1);
 });

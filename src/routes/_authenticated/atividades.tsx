@@ -1,6 +1,9 @@
 import { buildPlanningPatch, clearSavedPlanningDraft, visiblePlanningValue, confirmedPlanningSnapshot, type PlanningSnapshot } from "@/lib/activity-planning-patch";
 import { ContinuousActivities } from "@/components/continuous-activities";
-import {uniqueImmediateReferences,toggleImmediateReference} from '@/lib/immediate-reference';
+import {ImmediateOrdersModal} from '@/components/immediate-orders-modal';
+import {getImmediateOrders} from '@/lib/immediate-orders.functions';
+import {uniqueImmediateReferences,toggleImmediateReference,immediateReferenceIndex} from '@/lib/immediate-reference';
+import {ActivityImmediateLinks} from '@/components/activity-immediate-links';
 import {isExclusiveActivityLeader} from '@/lib/activity-leader-report-policy';
 import { ActivityObservationCell } from '@/components/activity-observation-cell';
 import {ReprogrammingHistory,ReprogrammingReasonDialog} from '@/components/activity-reprogramming';
@@ -984,6 +987,7 @@ function WeeklyActivitiesPage() {
   const [sapUnprogrammedOpen, setSapUnprogrammedOpen] = useState<
     "NÃO PROGRAMADA" | "IMEDIATA" | null
   >(null);
+  const [immediateOrdersOpen,setImmediateOrdersOpen]=useState(false);
   const [sapImportPreview, setSapImportPreview] = useState<SapImportPreview | null>(null);
   const [isSapImporting, setIsSapImporting] = useState(false);
   const ptImportInputRef = useRef<HTMLInputElement | null>(null);
@@ -1463,6 +1467,12 @@ function WeeklyActivitiesPage() {
   });
 
   const isRpbc = session.worksiteId === '52504243-0000-4000-8000-000000000001';
+  const immediateOrders=useQuery({
+    queryKey:['activities',activeWeek.data?.id,'registered-immediate-orders',session.userId,session.worksiteId],
+    enabled:canViewSap&&Boolean(activeWeek.data?.id),
+    queryFn:({signal})=>getImmediateOrders({data:{weekId:activeWeek.data!.id},signal}),
+    staleTime:30000,refetchOnWindowFocus:false,retry:false,
+  });
   const ptCount = useQuery({
     queryKey: ['activities', activeWeek.data?.id, 'unique-pt-count', serverActivityFilters, session.userId, session.worksiteId],
     enabled: isRpbc && Boolean(activeWeek.data?.id),
@@ -1471,6 +1481,8 @@ function WeeklyActivitiesPage() {
     refetchOnWindowFocus: false,
     retry: false,
   });
+
+  const linkedImmediateReferences=useMemo(()=>immediateReferenceIndex(immediateOrders.data??[]),[immediateOrders.data]);
 
   const dateEditSettings = useQuery({
     queryKey: ["activity-date-edit-settings"],
@@ -2866,20 +2878,13 @@ function WeeklyActivitiesPage() {
                   tone="primary"
                 />
               </button>
-              <button
-                type="button"
-                onClick={() => setSapUnprogrammedOpen("IMEDIATA")}
-                className="rounded-md text-left transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-                title="Ver apropriações com cód.plan.ordem 2 ausentes da programação semanal"
-              >
-                <KpiCard
-                  label="Imediatas"
-                  value={effectiveOutsideSchedule.immediateCount}
-                  tone="warning"
-                />
-              </button>
             </>
           )}
+          {canViewSap&&activeWeek.data?.id&&<button type="button" onClick={()=>setImmediateOrdersOpen(true)}
+            className="rounded-md text-left transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+            title="Ver ordens únicas cadastradas na semana, sem relação com apropriação SAP">
+            <KpiCard label="Ordens imediatas" value={immediateOrders.isError?'Indisponível':immediateOrders.isPending?'…':immediateOrders.data.length} tone="warning"/>
+          </button>}
           <KpiCard
             label="Conclusão SAP · HH"
             value={completionLabel}
@@ -3306,7 +3311,7 @@ function WeeklyActivitiesPage() {
                           </div>
                         )}
                       </td>
-                      {isPlanning && <td className="w-60 min-w-60 max-w-60 px-2 py-2 align-top"><div className="w-56 min-w-0 max-w-56"><ActivityObservationCell value={r.observation}/></div></td>}
+                      {isPlanning && <td className="w-60 min-w-60 max-w-60 px-2 py-2 align-top"><div className="w-56 min-w-0 max-w-56"><ActivityObservationCell value={r.observation}/><ActivityImmediateLinks ids={getLinkedImmediateIds(r.planning_data)} references={linkedImmediateReferences} isPending={immediateOrders.isPending} isError={immediateOrders.isError} onRetry={()=>void immediateOrders.refetch()}/></div></td>}
                       {canViewSap && (
                         <>
                           <td className="px-2 py-2 align-top">
@@ -3407,7 +3412,7 @@ function WeeklyActivitiesPage() {
                         Localização: {fmtPlan(r.planning_data, "Localização") ?? "—"}
                       </div>
                     )}
-                    {isPlanning && <div className="mt-2 min-w-0 max-w-full"><span className="text-[10px] text-muted-foreground">Observações</span><ActivityObservationCell value={r.observation}/></div>}
+                    {isPlanning && <div className="mt-2 min-w-0 max-w-full"><span className="text-[10px] text-muted-foreground">Observações</span><ActivityObservationCell value={r.observation}/><ActivityImmediateLinks ids={getLinkedImmediateIds(r.planning_data)} references={linkedImmediateReferences} isPending={immediateOrders.isPending} isError={immediateOrders.isError} onRetry={()=>void immediateOrders.refetch()}/></div>}
                     <div className="mt-1 text-[10px] text-muted-foreground">
                       PBS: {r.pbs || "—"} · Nº PT: {r.pt_number || "—"} ·{" "}
                       {r.release_type || "Sem liberação"}
@@ -3518,6 +3523,7 @@ function WeeklyActivitiesPage() {
         </>
       )}
 
+      {canViewSap&&immediateOrdersOpen&&<ImmediateOrdersModal rows={immediateOrders.data??[]} isPending={immediateOrders.isPending} isError={immediateOrders.isError} onRetry={()=>void immediateOrders.refetch()} onClose={()=>setImmediateOrdersOpen(false)}/>}
       {canViewSap && sapUnprogrammedOpen && (
         <Modal
           title={
