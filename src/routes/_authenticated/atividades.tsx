@@ -1,5 +1,6 @@
 import { buildPlanningPatch, clearSavedPlanningDraft, visiblePlanningValue, confirmedPlanningSnapshot, type PlanningSnapshot } from "@/lib/activity-planning-patch";
 import { ContinuousActivities } from "@/components/continuous-activities";
+import {uniqueImmediateReferences,toggleImmediateReference} from '@/lib/immediate-reference';
 import {isExclusiveActivityLeader} from '@/lib/activity-leader-report-policy';
 import { ActivityObservationCell } from '@/components/activity-observation-cell';
 import {ReprogrammingHistory,ReprogrammingReasonDialog} from '@/components/activity-reprogramming';
@@ -4222,7 +4223,6 @@ function ApontarModal({
       {immediatePickerOpen && (
         <ImmediatePicker
           weekId={activity.week_id}
-          scheduledDate={activity.scheduled_date}
           selected={selectedImmediateIds}
           onClose={() => setImmediatePickerOpen(false)}
           onConfirm={(ids) => {
@@ -4353,13 +4353,11 @@ function ActivityTimeline({ activityId }: { activityId: string }) {
 
 function ImmediatePicker({
   weekId,
-  scheduledDate,
   selected,
   onClose,
   onConfirm,
 }: {
   weekId: string;
-  scheduledDate: string | null;
   selected: Set<string>;
   onClose: () => void;
   onConfirm: (ids: Set<string>) => void;
@@ -4372,49 +4370,38 @@ function ImmediatePicker({
       const { data, error } = await supabase
         .from("activities")
         .select(
-          "id,order_number,note_number,description,scheduled_date,status,area,specialty,planning_data",
+          "id,order_number,description,created_at",
         )
         .eq("week_id", weekId)
         .eq("is_immediate", true)
-        .order("scheduled_date", { ascending: true })
-        .order("order_number", { ascending: true });
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true });
       if (error) throw error;
-      return (data ?? []) as ActivityRow[];
+      return (data ?? []) as Array<Pick<ActivityRow,'id'|'order_number'|'description'>>;
     },
   });
 
   const options = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return (immediates.data ?? [])
+    return uniqueImmediateReferences(immediates.data ?? [],draft)
       .filter((row) => {
         if (!q) return true;
         return (
           row.order_number?.toLowerCase().includes(q) ||
-          row.description.toLowerCase().includes(q) ||
-          fmtPlan(row.planning_data, "Op")?.toLowerCase().includes(q) ||
-          fmtPlan(row.planning_data, "Subop")?.toLowerCase().includes(q)
+          row.description.toLowerCase().includes(q)
         );
       })
-      .sort((a, b) => {
-        const aSame = a.scheduled_date === scheduledDate ? 0 : 1;
-        const bSame = b.scheduled_date === scheduledDate ? 0 : 1;
-        return aSame - bSame || (a.scheduled_date ?? "").localeCompare(b.scheduled_date ?? "");
-      });
-  }, [immediates.data, scheduledDate, search]);
+      .sort((a,b)=>(a.order_number??'').localeCompare(b.order_number??''));
+  }, [immediates.data, draft, search]);
 
   function toggle(id: string) {
-    setDraft((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    setDraft(current=>toggleImmediateReference(immediates.data??[],current,id));
   }
 
   return (
     <Modal
-      title="Selecionar atividades imediatas"
-      description="Vincule as imediatas atendidas à tarefa programada não executada. As da mesma data aparecem primeiro."
+      title="Selecionar imediatas atendidas"
+      description="Indique a ordem atendida que motivou a não execução da atividade programada. O vínculo é somente uma justificativa de desvio."
       onClose={onClose}
       size="lg"
       footer={
@@ -4440,7 +4427,7 @@ function ImmediatePicker({
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Buscar por ordem, operação, suboperação ou descrição…"
+          placeholder="Buscar por número da ordem ou descrição…"
           className="input-base pl-8"
           autoFocus
         />
@@ -4451,6 +4438,11 @@ function ImmediatePicker({
             <Skeleton key={i} className="h-16" />
           ))}
         </div>
+      ) : immediates.isError ? (
+        <div role="alert" className="text-sm text-destructive">
+          Não foi possível consultar as imediatas. Nenhum vínculo foi alterado.
+          <button type="button" className="btn-ghost ml-2" onClick={()=>void immediates.refetch()}>Tentar novamente</button>
+        </div>
       ) : options.length === 0 ? (
         <EmptyState
           title="Nenhuma imediata encontrada"
@@ -4460,7 +4452,6 @@ function ImmediatePicker({
         <div className="max-h-[55vh] space-y-2 overflow-y-auto pr-1">
           {options.map((row) => {
             const checked = draft.has(row.id);
-            const sameDay = row.scheduled_date === scheduledDate;
             return (
               <label
                 key={row.id}
@@ -4477,23 +4468,9 @@ function ImmediatePicker({
                     <span className="font-mono text-[11px] font-semibold">
                       {row.order_number || "—"}
                     </span>
-                    <span className="font-mono text-[10px] text-muted-foreground">
-                      Op {fmtPlan(row.planning_data, "Op") ?? "—"} · Sub{" "}
-                      {fmtPlan(row.planning_data, "Subop") ?? "—"}
-                    </span>
-                    {sameDay && (
-                      <span className="rounded bg-warning/15 px-1.5 py-0.5 text-[9px] font-semibold text-warning-foreground">
-                        Mesma data
-                      </span>
-                    )}
-                    <StatusPill status={row.status} />
                   </div>
                   <div className="mt-1 text-[12px] leading-snug text-foreground">
                     {row.description}
-                  </div>
-                  <div className="mt-1 text-[10px] text-muted-foreground">
-                    {formatDate(row.scheduled_date)}
-                    {row.area ? ` · ${row.area}` : ""}
                   </div>
                 </div>
               </label>
@@ -4694,7 +4671,6 @@ function BulkModal({
       {immediatePickerOpen && (
         <ImmediatePicker
           weekId={weekId}
-          scheduledDate={null}
           selected={selectedImmediateIds}
           onClose={() => setImmediatePickerOpen(false)}
           onConfirm={(selectedIds) => {

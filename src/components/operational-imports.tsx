@@ -35,32 +35,7 @@ import {
 } from "@/lib/rs-program-base";
 
 // Colunas do modelo de programação semanal (mesma estrutura da planilha importada)
-const IMMEDIATE_COLUMNS = [
-  "Tipo de Nota",
-  "Nota",
-  "Confirmação",
-  "Ordem",
-  "Op",
-  "Subop",
-  "Data início",
-  "Hora início",
-  "Data fim",
-  "Hora fim",
-  "Gr pl",
-  "Área op",
-  "CenTrab",
-  "TxtDesc.Oper.",
-  "Localização",
-  "Nº",
-  "Dur n",
-  "Trab",
-  "Gerência",
-  "Local",
-  "Status",
-  "Justificativa",
-  "Observações",
-] as const;
-type ImmCol = (typeof IMMEDIATE_COLUMNS)[number];
+const IMMEDIATE_COLUMNS = ["Ordem", "Descrição"] as const;
 
 const WEEKLY_TEMPLATE_COLUMNS = [
   "Tipo de Nota",
@@ -822,6 +797,7 @@ function OperationalImportsContent({ session, tabs }: { session: SessionInfo; ta
             setShowImm(false);
             qc.invalidateQueries({ queryKey: ["activities"] });
             toast.success("Imediata cadastrada.");
+            qc.invalidateQueries({queryKey:["immediate-link-options"]});
           }}
         />
       )}
@@ -829,10 +805,11 @@ function OperationalImportsContent({ session, tabs }: { session: SessionInfo; ta
         <ImmediateImportModal
           weekId={activeWeek.data.id}
           onClose={() => setShowImmImport(false)}
-          onDone={(n) => {
+          onDone={(n,existing) => {
             setShowImmImport(false);
             qc.invalidateQueries({ queryKey: ["activities"] });
-            toast.success(`${n} imediatas cadastradas.`);
+            qc.invalidateQueries({queryKey:["immediate-link-options"]});
+            toast.success(`${n} imediatas cadastradas.${existing ? ` ${existing} registros já existentes reaproveitados.` : ''}`);
           }}
         />
       )}
@@ -841,29 +818,12 @@ function OperationalImportsContent({ session, tabs }: { session: SessionInfo; ta
 }
 
 async function downloadImmediateTemplate() {
-  const XLSX = await import("xlsx");
-  // O modelo de imediatas usa exatamente as mesmas colunas e sequência da programação semanal.
-  const acompanhamento = XLSX.utils.aoa_to_sheet([[...WEEKLY_TEMPLATE_COLUMNS]]);
-  acompanhamento["!cols"] = WEEKLY_TEMPLATE_COLUMNS.map((name) => ({
-    wch:
-      name === "TxtDesc.Oper."
-        ? 42
-        : name === "Justificativa" || name === "Observações"
-          ? 34
-          : Math.max(11, name.length + 2),
-  }));
-
-  const dadosRows = [["Status", "Justificativa"]];
-  const total = Math.max(TEMPLATE_STATUSES.length, TEMPLATE_JUSTIFICATIONS.length);
-  for (let i = 0; i < total; i++)
-    dadosRows.push([TEMPLATE_STATUSES[i] ?? "", TEMPLATE_JUSTIFICATIONS[i] ?? ""]);
-  const dados = XLSX.utils.aoa_to_sheet(dadosRows);
-  dados["!cols"] = [{ wch: 22 }, { wch: 74 }];
-
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, acompanhamento, "Acompanhamento");
-  XLSX.utils.book_append_sheet(wb, dados, "Dados");
-  XLSX.writeFile(wb, "Modelo programação - imediatas.xlsx");
+  const XLSX=await import("xlsx");
+  const sheet=XLSX.utils.aoa_to_sheet([["Ordem","Descrição"]]);
+  sheet["!cols"]=[{wch:18},{wch:80}];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,sheet,"Imediatas");
+  XLSX.writeFile(wb,"Modelo - imediatas.xlsx");
   toast.success("Modelo de imediatas baixado.");
 }
 
@@ -1228,108 +1188,29 @@ function ImportModal({ onClose, onDone }: { onClose: () => void; onDone: () => v
   );
 }
 
-function ImmediateModal({
-  weekId,
-  onClose,
-  onSaved,
-}: {
-  weekId: string;
-  onClose: () => void;
-  onSaved: () => void;
-}) {
-  const [values, setValues] = useState<Record<ImmCol, string>>(() => {
-    const obj = {} as Record<ImmCol, string>;
-    for (const c of IMMEDIATE_COLUMNS) obj[c] = "";
-    obj["Data início"] = new Date().toISOString().slice(0, 10);
-    obj["Data fim"] = new Date().toISOString().slice(0, 10);
-    return obj;
-  });
-  const [saving, setSaving] = useState(false);
-  const call = useServerFn(createImmediateActivity);
-
-  function set(col: ImmCol, v: string) {
-    setValues((p) => ({ ...p, [col]: v }));
-  }
-
-  async function save() {
-    const order = values["Ordem"].trim();
-    const desc = values["TxtDesc.Oper."].trim();
-    if (!order || !desc) return toast.error("Ordem e Descrição (TxtDesc.Oper.) são obrigatórios.");
+function ImmediateModal({weekId,onClose,onSaved}:{weekId:string;onClose:()=>void;onSaved:()=>void}) {
+  const [order,setOrder]=useState("");
+  const [description,setDescription]=useState("");
+  const [saving,setSaving]=useState(false);
+  const call=useServerFn(createImmediateActivity);
+  async function save(){
+    if(saving)return;
+    if(!order.trim()||description.trim().length<3)return toast.error("Informe a ordem e a descrição da imediata.");
     setSaving(true);
-    try {
-      const planning: Record<string, any> = {};
-      for (const c of IMMEDIATE_COLUMNS) {
-        const v = values[c];
-        planning[c] = v === "" ? null : v;
-      }
-      const res = await call({
-        data: {
-          weekId,
-          order_number: order,
-          note_number: values["Nota"].trim() || null,
-          description: desc,
-          area: values["Gerência"].trim() || null,
-          specialty: values["CenTrab"].trim() || null,
-          scheduled_date: values["Data início"] || null,
-          planning_data: planning,
-        },
-      });
-      if (!res.ok) return toast.error(res.error);
+    try{
+      const result=await call({data:{weekId,order_number:order.trim(),description:description.trim()}});
+      if(!result.ok)return toast.error(result.error);
+      if(result.existing)toast.info("Esta ordem já estava cadastrada nesta semana. O cadastro existente foi mantido.");
       onSaved();
-    } finally {
-      setSaving(false);
-    }
+    }finally{setSaving(false);}
   }
-
-  const dateCols = new Set<ImmCol>(["Data início", "Data fim"]);
-  const timeCols = new Set<ImmCol>(["Hora início", "Hora fim"]);
-  const numCols = new Set<ImmCol>(["Nº", "Op", "Trab", "Dur n"]);
-  const wideCols = new Set<ImmCol>(["TxtDesc.Oper."]);
-
-  return (
-    <Modal
-      title="Cadastrar atividade imediata"
-      description="Preencha os mesmos campos da programação semanal. Destaque âmbar identifica a imediata."
-      onClose={onClose}
-      size="lg"
-      footer={
-        <>
-          <button onClick={onClose} className="btn-ghost">
-            Cancelar
-          </button>
-          <button onClick={save} disabled={saving} className="btn-primary">
-            {saving ? "Salvando…" : "Cadastrar"}
-          </button>
-        </>
-      }
-    >
-      <div className="grid gap-3 sm:grid-cols-2">
-        {IMMEDIATE_COLUMNS.map((c) => {
-          const required = c === "Ordem" || c === "TxtDesc.Oper.";
-          const type = dateCols.has(c)
-            ? "date"
-            : timeCols.has(c)
-              ? "time"
-              : numCols.has(c)
-                ? "number"
-                : "text";
-          const label = c + (c === "TxtDesc.Oper." ? " (Descrição)" : "");
-          return (
-            <div key={c} className={wideCols.has(c) ? "sm:col-span-2" : ""}>
-              <Field label={label} required={required}>
-                <input
-                  type={type}
-                  value={values[c]}
-                  onChange={(e) => set(c, e.target.value)}
-                  className="input-base"
-                />
-              </Field>
-            </div>
-          );
-        })}
-      </div>
-    </Modal>
-  );
+  return <Modal title="Cadastrar imediata" description="Cadastre a ordem atendida para justificar o desvio de uma atividade programada." onClose={onClose}
+    footer={<><button onClick={onClose} className="btn-ghost">Cancelar</button><button onClick={save} disabled={saving} className="btn-primary">{saving?"Salvando…":"Cadastrar"}</button></>}>
+    <div className="space-y-3">
+      <Field label="Número da ordem" required><input value={order} onChange={e=>setOrder(e.target.value)} maxLength={64} className="input-base" /></Field>
+      <Field label="Descrição da imediata" required><textarea value={description} onChange={e=>setDescription(e.target.value)} maxLength={500} rows={3} className="input-base" /></Field>
+    </div>
+  </Modal>;
 }
 
 function ImmediateImportModal({
@@ -1339,7 +1220,7 @@ function ImmediateImportModal({
 }: {
   weekId: string;
   onClose: () => void;
-  onDone: (count: number) => void;
+  onDone: (count: number, existing: number) => void;
 }) {
   const [file, setFile] = useState<File | null>(null);
   const [parsed, setParsed] = useState<{ rows: Record<string, any>[]; sheetName: string } | null>(
@@ -1377,20 +1258,7 @@ function ImmediateImportModal({
         const order = extractField(r, "Ordem", "Ordem de serviço", "OS");
         const desc = extractField(r, "TxtDesc.Oper.", "Descrição", "Descricao") ?? "";
         if (!order || !desc) continue;
-        const planning: Record<string, any> = {};
-        for (const c of IMMEDIATE_COLUMNS) {
-          const key = Object.keys(r).find((k) => normalize(k) === normalize(c));
-          planning[c] = key ? (r[key] ?? null) : null;
-        }
-        items.push({
-          order_number: String(order),
-          note_number: extractField(r, "Nota", "Nº nota"),
-          description: String(desc),
-          area: extractField(r, "Gerência", "Área", "Area"),
-          specialty: extractField(r, "CenTrab", "Especialidade"),
-          scheduled_date: toISODate(extractField(r, "Data início", "Data", "Data programada")),
-          planning_data: planning,
-        });
+        items.push({order_number:String(order).trim(),description:String(desc).trim()});
       }
       if (!items.length) {
         setError("Nenhuma linha válida (Ordem e Descrição são obrigatórios).");
@@ -1403,7 +1271,7 @@ function ImmediateImportModal({
         setBusy(false);
         return;
       }
-      onDone(res.count);
+      onDone(res.count,res.existing);
     } catch (e: any) {
       setError(e?.message ?? "Erro ao importar.");
     } finally {
@@ -1414,7 +1282,7 @@ function ImmediateImportModal({
   return (
     <Modal
       title="Importar atividades imediatas"
-      description="Use o mesmo formato da programação semanal. Baixe o modelo se precisar."
+      description="Informe somente Ordem e Descrição. Ordens já cadastradas nesta semana são reaproveitadas."
       onClose={onClose}
       size="lg"
       footer={

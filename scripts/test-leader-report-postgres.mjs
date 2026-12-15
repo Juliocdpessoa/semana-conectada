@@ -1,0 +1,98 @@
+import {pathToFileURL} from 'node:url';
+const {PGlite}=await import(process.env.NEXO_PGLITE_MODULE ? pathToFileURL(process.env.NEXO_PGLITE_MODULE).href : '@electric-sql/pglite');
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const db=new PGlite();
+const leader='00000000-0000-4000-8000-000000000001',planning='00000000-0000-4000-8000-000000000002',operation='00000000-0000-4000-8000-000000000003',manager='00000000-0000-4000-8000-000000000004',admin='00000000-0000-4000-8000-000000000005';
+const a='10000000-0000-4000-8000-000000000001',b='10000000-0000-4000-8000-000000000002',week='20000000-0000-4000-8000-000000000001';
+await db.exec(`CREATE SCHEMA auth; CREATE ROLE authenticated;
+ CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+ CREATE TABLE public.user_roles(user_id uuid,role text);
+ CREATE FUNCTION public.has_role(u uuid,r text) RETURNS boolean LANGUAGE sql STABLE AS $$SELECT EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=u AND role=r)$$;
+ CREATE TABLE public.profiles(id uuid,full_name text,email text);
+ CREATE TABLE public.activities(id uuid PRIMARY KEY,week_id uuid,status text,justification text,observation text,planning_data jsonb,is_immediate boolean DEFAULT false,version integer DEFAULT 1,
+  pbs text,pt_number text,pt_color text,release_type text,d1_date date,source_row_number int,source_key text,order_number text,note_number text,description text,area text,specialty text,scheduled_date date,created_by uuid,created_at timestamptz DEFAULT now(),updated_at timestamptz,reported_by_user_id uuid,reported_by_name text,reported_by_email text,reported_at timestamptz,sync_status text,sync_error text);
+ INSERT INTO public.user_roles VALUES ('${leader}','leader'),('${planning}','planning'),('${operation}','operation'),('${manager}','manager'),('${admin}','admin');
+ INSERT INTO public.profiles SELECT user_id,role,role||'@test.invalid' FROM public.user_roles;
+ INSERT INTO public.activities(id,week_id,status,justification,observation,planning_data) VALUES
+ ('${a}','${week}','NÃO EXECUTADO','08 - ATENDIMENTO A IMEDIATAS','Anterior','{"__linked_immediate_ids":["old-link"],"LIBRA":"X"}'),
+ ('${b}','${week}','EXECUTADO',NULL,NULL,'{"LIBRA":"Y"}');`);
+await db.exec(readFileSync(new URL('../tests/fixtures/leader-report-before-rule.sql',import.meta.url),'utf8'));
+await db.exec(`ALTER TABLE activities ADD CONSTRAINT activities_status_justification_consistency CHECK (((status IN ('NÃO EXECUTADO','CANCELADA')) AND nullif(btrim(justification),'') IS NOT NULL) OR ((status NOT IN ('NÃO EXECUTADO','CANCELADA')) AND nullif(btrim(justification),'') IS NULL));`);
+const triggerSource=readFileSync(new URL('../drizzle/legacy-migrations-20261213/0034_operation_edit_libra.sql',import.meta.url),'utf8');
+const after=triggerSource.match(/CREATE OR REPLACE FUNCTION public\.tg_activities_after_update\(\)[\s\S]*?AS \$function\$[\s\S]*?\$function\$/)[0];
+await db.exec(`CREATE TYPE public.change_source AS ENUM('individual','planning','operation'); CREATE TABLE public.activity_history(activity_id uuid,week_id uuid,previous_values jsonb,new_values jsonb,changed_by_user_id uuid,changed_by_name text,changed_by_email text,change_source public.change_source,changed_at timestamptz DEFAULT now());`+after+'; CREATE TRIGGER after_activity AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION public.tg_activities_after_update();');
+await db.exec('CREATE TRIGGER before_activity BEFORE UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION public.tg_activities_before_update();');
+const migration=readFileSync(new URL('../drizzle/migrations/0007_leader_nonexecution_observation.sql',import.meta.url),'utf8');
+// Explicit transaction mirrors the migration runner: all function edits or none.
+await db.exec('BEGIN;'+migration+'COMMIT;');
+const actor=async id=>db.query("SELECT set_config('request.jwt.claim.sub',$1,false)",[id]);
+const call=async(ids,status,justification,observation)=>db.query('SELECT public.bulk_update_activity_reports($1::uuid[],$2,$3,$4,ARRAY[]::uuid[])',[ids,status,justification,observation]);
+const row=async id=>(await db.query('SELECT * FROM activities WHERE id=$1',[id])).rows[0];
+await actor(leader);
+await assert.rejects(()=>call([b],'NÃO EXECUTADO',null,'Motivo válido'),/activities_status_justification_consistency/);
+await db.exec('BEGIN;'+readFileSync(new URL('../tests/fixtures/leader-report-constraint-fix.sql',import.meta.url),'utf8')+'COMMIT;');
+await assert.rejects(()=>call([a,b],'NÃO EXECUTADO',null,'  '),/observações/);
+await assert.rejects(()=>call([a,b],'NÃO EXECUTADO','01 - ATRASO NA EXECUÇÃO','Motivo'),/justificativa padrão/);
+assert.equal((await row(a)).version,1);
+await call([a,b],'NÃO EXECUTADO',null,'Motivo informado pelo líder');
+assert.equal((await row(a)).justification,'08 - ATENDIMENTO A IMEDIATAS');
+assert.deepEqual((await row(a)).planning_data,{__linked_immediate_ids:['old-link'],LIBRA:'X'});
+assert.equal((await row(b)).justification,null);
+assert.equal((await row(b)).observation,'Motivo informado pelo líder');
+assert.equal((await row(b)).reported_by_user_id,leader);
+assert.equal((await row(b)).version,2);
+const history=(await db.query('SELECT * FROM activity_history WHERE activity_id=$1',[a])).rows;
+assert.equal(history.length,1);assert.equal(history[0].changed_by_user_id,leader);
+assert.equal(history[0].new_values.observation,'Motivo informado pelo líder');
+assert.equal(history[0].new_values.justification,history[0].previous_values.justification);
+await assert.rejects(()=>db.query('UPDATE activities SET justification=$1 WHERE id=$2',['02 - ATRASO',a]),/justificativa padrão/);
+await assert.rejects(()=>db.query('UPDATE activities SET observation=$1 WHERE id=$2',['  ',b]),/observações/);
+await call([b],'EXECUTADO',null,null);assert.equal((await row(b)).observation,null);assert.equal((await row(b)).status,'EXECUTADO');
+await actor(planning);
+await assert.rejects(()=>call([b],'NÃO EXECUTADO',null,'Motivo'),/Justificativa/);
+await call([b],'NÃO EXECUTADO','01 - ATRASO NA EXECUÇÃO',null);assert.equal((await row(b)).justification,'01 - ATRASO NA EXECUÇÃO');
+for(const id of [admin,manager]){await actor(id);await call([b],'NÃO EXECUTADO','02 - ATRASO NA LIBERAÇÃO OPERACIONAL',null);assert.equal((await row(b)).justification,'02 - ATRASO NA LIBERAÇÃO OPERACIONAL');}
+await actor(planning);await call([b],'EXECUTADO',null,'Observação mantida pela Operação');
+await actor(operation);const before=await row(b);await call([b],'PT PRÉ-EMITIDA',null,'Não deve substituir');assert.equal((await row(b)).observation,before.observation);assert.equal((await row(b)).justification,before.justification);
+await db.exec(`INSERT INTO user_roles VALUES ('${leader}','planning')`);await actor(leader);assert.equal((await db.query('SELECT public.is_exclusive_activity_leader() AS yes')).rows[0].yes,false);
+await call([b],'NÃO EXECUTADO','01 - ATRASO NA EXECUÇÃO',null);
+// Drift guard: applying a second time must fail rather than duplicate edits.
+await assert.rejects(()=>db.exec(migration),/already applied/);
+// New immediate-reference flow: realistic existing activities, no second table.
+await db.exec(`CREATE ROLE anon; CREATE TABLE weeks(id uuid PRIMARY KEY,worksite_id uuid);
+ ALTER TABLE activities ADD COLUMN worksite_id uuid; ALTER TABLE activities ALTER COLUMN id SET DEFAULT gen_random_uuid();
+ CREATE UNIQUE INDEX immediate_source_key ON activities(week_id,source_key);
+ INSERT INTO weeks VALUES ('${week}','30000000-0000-4000-8000-000000000001');
+ UPDATE activities SET worksite_id='30000000-0000-4000-8000-000000000001';
+ CREATE FUNCTION public.password_reset_state() RETURNS jsonb LANGUAGE sql AS $$SELECT jsonb_build_object('allowed',coalesce(current_setting('test.password_denied',true),'')<>'yes')$$;
+ CREATE FUNCTION public.can_access_worksite(u uuid,s uuid) RETURNS boolean LANGUAGE sql AS $$SELECT s='30000000-0000-4000-8000-000000000001'::uuid AND u=auth.uid()$$;`);
+const immediateMigration=readFileSync(new URL('../drizzle/proposed/simple-immediate-reference.sql',import.meta.url),'utf8');
+await db.exec('BEGIN;'+immediateMigration+'COMMIT;');
+const register=async(items,w=week)=>(await db.query('SELECT public.register_simple_immediates($1,$2::jsonb) AS result',[w,JSON.stringify(items)])).rows[0].result;
+await actor(planning);
+let registered=await register([{order_number:'2031647610',description:'Imediata original'}]);
+assert.equal(registered.count,1);const immediateId=registered.rows[0].id;
+let repeated=await register([{order_number:' 2031647610 ',description:'Não deve sobrescrever'},{order_number:'2031647610',description:'Repetida no lote'}]);
+assert.equal(repeated.count,0);assert.equal(repeated.existing,2);assert.ok(repeated.rows.every(r=>r.id===immediateId));
+assert.equal((await row(immediateId)).description,'Imediata original');assert.deepEqual((await row(immediateId)).planning_data,{});
+assert.equal((await row(immediateId)).scheduled_date,null);
+const legacyId='40000000-0000-4000-8000-000000000001';
+await db.query(`INSERT INTO activities(id,week_id,worksite_id,source_key,order_number,description,status,planning_data,created_at,is_immediate) VALUES ($1,$2,'30000000-0000-4000-8000-000000000001','IMD-old','2031647612','Descrição antiga','EXECUTADO','{"Trab":88,"Confirmação":"old-confirmation"}','2026-01-01',true)`,[legacyId,week]);
+const legacyBefore=await row(legacyId);
+const reusedLegacy=await register([{order_number:'2031647612',description:'Não substituir o cadastro antigo'}]);
+assert.equal(reusedLegacy.rows[0].id,legacyId);assert.equal(reusedLegacy.count,0);
+assert.deepEqual(await row(legacyId),legacyBefore,'legacy status, confirmation, hours, ID and description must not change');
+const immediateBefore=await row(immediateId);
+await assert.rejects(()=>call([a],'NÃO EXECUTADO','08 - ATENDIMENTO A IMEDIATAS','Atendendo a ordem imediata'),/Selecione ao menos/);
+// Link IDs are supplied in the real RPC; verify that specific path, too.
+await db.query('SELECT public.bulk_update_activity_reports($1::uuid[],$2,$3,$4,$5::uuid[])',[[a],'NÃO EXECUTADO','08 - ATENDIMENTO A IMEDIATAS','Desvio',[immediateId]]);
+assert.deepEqual((await row(a)).planning_data.__linked_immediate_ids,[immediateId]);
+assert.deepEqual(await row(immediateId),immediateBefore,'linking must never update status, attribution, hours or version of immediate');
+await assert.rejects(()=>register([{order_number:'bad-batch',description:'Válida'},{order_number:'bad-2',description:'x'}]),/válidas/);
+assert.equal((await db.query("SELECT count(*)::int AS n FROM activities WHERE order_number='bad-batch'")).rows[0].n,0);
+await actor(manager);await assert.rejects(()=>register([{order_number:'blocked',description:'Não permitido'}]),/planejamento/);
+await actor(planning);await db.query("SELECT set_config('test.password_denied','yes',false)");await assert.rejects(()=>register([{order_number:'blocked',description:'Não permitido'}]),/autorizado/);
+await db.query("SELECT set_config('test.password_denied','no',false)");
+await assert.rejects(()=>register([{order_number:'blocked',description:'Não permitido'}],'20000000-0000-4000-8000-000000000099'),/acesso/);
+await db.close();console.log('PASS: isolated PostgreSQL leader/constraint checks + simple immediate registration, duplicate reuse, atomic rejection and explanatory-only linking. No production writes.');

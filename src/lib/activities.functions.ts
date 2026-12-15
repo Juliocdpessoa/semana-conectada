@@ -543,106 +543,32 @@ export const bulkUpdateActivityPlanningFields = createServerFn({ method: "POST" 
     return { ok: true as const, count: Number(saved?.count ?? 0), rows: (saved?.rows ?? []) as Array<{id:string;version:number;pbs:string|null;pt_number:string|null;pt_color:string|null;release_type:string|null;scheduled_date:string|null;planning_data:Record<string,string|null>|null}>, capacityWarnings, capacityCheckFailed };
   });
 
-const immediateSchema = z.object({
-  weekId: z.string().uuid(),
-  order_number: z.string().min(1).max(64),
-  note_number: z.string().max(64).nullable(),
-  description: z.string().min(3).max(500),
-  area: z.string().max(120).nullable(),
-  specialty: z.string().max(120).nullable(),
-  scheduled_date: z.string().nullable(),
-  planning_data: z.record(z.string(), z.any()).default({}),
+const immediateSchema=z.object({
+  weekId:z.string().uuid(),
+  order_number:z.string().trim().min(1).max(64),
+  description:z.string().trim().min(3).max(500),
 });
-
-export const createImmediateActivity = createServerFn({ method: "POST" })
+export const createImmediateActivity=createServerFn({method:"POST"})
   .middleware([requireSupabaseAuth])
-  .validator((data: unknown) => immediateSchema.parse(data))
-  .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
-    const canCreate = roles?.some((r) => r.role === "planning" || r.role === "admin");
-    if (!canCreate)
-      return {
-        ok: false as const,
-        error: "Somente planejamento/administrador pode cadastrar IMEDIATAS.",
-      };
-    const { data: week } = await (supabase as any)
-      .from("weeks")
-      .select("id,worksite_id")
-      .eq("id", data.weekId)
-      .maybeSingle();
-    if (!week?.worksite_id)
-      return { ok: false as const, error: "Semana não encontrada na obra ativa." };
-    const sourceKey = `IMD-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
-    const { data: created, error } = await supabase
-      .from("activities")
-      .insert({
-        worksite_id: week.worksite_id,
-        week_id: data.weekId,
-        source_key: sourceKey,
-        order_number: data.order_number,
-        note_number: data.note_number,
-        description: data.description,
-        area: data.area,
-        specialty: data.specialty,
-        scheduled_date: data.scheduled_date,
-        planning_data: data.planning_data,
-        is_immediate: true,
-        created_by: userId,
-        status: "Sem apontamento",
-      })
-      .select("id")
-      .single();
-    if (error) return { ok: false as const, error: error.message };
-    return { ok: true as const, id: created.id };
+  .validator((data:unknown)=>immediateSchema.parse(data))
+  .handler(async({data,context})=>{
+    const {data:result,error}=await (context.supabase as any).rpc("register_simple_immediates",{
+      p_week_id:data.weekId,p_items:[{order_number:data.order_number,description:data.description}],
+    });
+    if(error)return {ok:false as const,error:error.message};
+    const item=result?.rows?.[0];
+    if(!item?.id)return {ok:false as const,error:"Não foi possível confirmar o cadastro da imediata."};
+    return {ok:true as const,id:String(item.id),existing:item.existing===true};
   });
-
-const bulkImmediateSchema = z.object({
-  weekId: z.string().uuid(),
-  items: z
-    .array(immediateSchema.omit({ weekId: true }))
-    .min(1)
-    .max(1000),
-});
-
-export const bulkCreateImmediateActivities = createServerFn({ method: "POST" })
+const bulkImmediateSchema=z.object({weekId:z.string().uuid(),items:z.array(immediateSchema.omit({weekId:true})).min(1).max(1000)});
+export const bulkCreateImmediateActivities=createServerFn({method:"POST"})
   .middleware([requireSupabaseAuth])
-  .validator((data: unknown) => bulkImmediateSchema.parse(data))
-  .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
-    const canCreate = roles?.some((r) => r.role === "planning" || r.role === "admin");
-    if (!canCreate)
-      return {
-        ok: false as const,
-        error: "Somente planejamento/administrador pode cadastrar IMEDIATAS.",
-      };
-    const { data: week } = await (supabase as any)
-      .from("weeks")
-      .select("id,worksite_id")
-      .eq("id", data.weekId)
-      .maybeSingle();
-    if (!week?.worksite_id)
-      return { ok: false as const, error: "Semana não encontrada na obra ativa." };
-    const now = Date.now();
-    const payload = data.items.map((it, idx) => ({
-      worksite_id: week.worksite_id,
-      week_id: data.weekId,
-      source_key: `IMD-${now}-${idx}-${Math.floor(Math.random() * 10000)}`,
-      order_number: it.order_number,
-      note_number: it.note_number,
-      description: it.description,
-      area: it.area,
-      specialty: it.specialty,
-      scheduled_date: it.scheduled_date,
-      planning_data: it.planning_data,
-      is_immediate: true,
-      created_by: userId,
-      status: "Sem apontamento",
-    }));
-    const { data: created, error } = await supabase.from("activities").insert(payload).select("id");
-    if (error) return { ok: false as const, error: error.message };
-    return { ok: true as const, count: created?.length ?? 0 };
+  .validator((data:unknown)=>bulkImmediateSchema.parse(data))
+  .handler(async({data,context})=>{
+    const {data:result,error}=await (context.supabase as any).rpc("register_simple_immediates",{p_week_id:data.weekId,p_items:data.items});
+    if(error)return {ok:false as const,error:error.message};
+    if(!result||!Array.isArray(result.rows)||typeof result.count!=='number'||typeof result.existing!=='number')return {ok:false as const,error:'Não foi possível confirmar o cadastro das imediatas.'};
+    return {ok:true as const,count:result.count as number,existing:result.existing as number};
   });
 
 const roleSchema = z.enum([
