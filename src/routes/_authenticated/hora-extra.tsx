@@ -3467,6 +3467,8 @@ function NewRequestModal({ onClose, onCreated }: { onClose: () => void; onCreate
   const [transportEmployeeIds, setTransportEmployeeIds] = useState<string[]>([]);
   const draftLoaded = useRef(false);
   const departureTimeOptions = [
+    "16:30",
+    "16:54",
     "18:30",
     "19:30",
     "20:00",
