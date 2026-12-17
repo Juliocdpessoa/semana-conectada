@@ -1,8 +1,9 @@
 type ImmediateReference={id:string;order_number:string|null};
 export const immediateOrderKey=(row:ImmediateReference)=>row.order_number?.trim().toUpperCase()||'ID:'+row.id;
 export type LinkedImmediateReference={id:string;orderNumber:string;description:string};
-export type ImmediateOrder={orderNumber:string;description:string;references?:LinkedImmediateReference[]};
-export function immediateOrderCatalogueWithReferences<T extends ImmediateReference & {description:string}>(rows:T[]):ImmediateOrder[]{
+type Registration={created_at?:string|null;creator_name?:string|null};
+export type ImmediateOrder={orderNumber:string;description:string;createdAt?:string|null;createdByName?:string|null;references?:LinkedImmediateReference[]};
+export function immediateOrderCatalogueWithReferences<T extends ImmediateReference & {description:string} & Registration>(rows:T[]):ImmediateOrder[]{
  const groups=new Map<string,LinkedImmediateReference[]>();
  for(const row of rows){if(!row.order_number?.trim())continue;const key=immediateOrderKey(row),reference={id:row.id,orderNumber:row.order_number.trim(),description:row.description};
   const group=groups.get(key);if(group)group.push(reference);else groups.set(key,[reference]);}
@@ -11,9 +12,9 @@ export function immediateOrderCatalogueWithReferences<T extends ImmediateReferen
 export function immediateReferenceIndex(orders:ImmediateOrder[]):Map<string,LinkedImmediateReference>{
  return new Map(orders.flatMap(order=>(order.references??[]).map(reference=>[reference.id,reference] as const)));
 }
-export function immediateOrderCatalogue<T extends ImmediateReference & {description:string}>(rows:T[]):ImmediateOrder[]{
+export function immediateOrderCatalogue<T extends ImmediateReference & {description:string} & Registration>(rows:T[]):ImmediateOrder[]{
  return uniqueImmediateReferences(rows.filter(row=>Boolean(row.order_number?.trim())),new Set())
-  .map(row=>({orderNumber:row.order_number!.trim(),description:row.description}))
+  .map(row=>({orderNumber:row.order_number!.trim(),description:row.description,...('created_at' in row?{createdAt:row.created_at??null,createdByName:row.creator_name??null}:{})}))
   .sort((a,b)=>a.orderNumber.localeCompare(b.orderNumber));
 }
 /** Historical IDs are never merged/deleted. Prefer an already-linked row when

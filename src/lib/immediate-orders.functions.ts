@@ -16,13 +16,21 @@ export const getImmediateOrders=createServerFn({method:'POST'})
   if(week.error||!week.data)throw new Error('Não foi possível consultar a semana desta obra.');
   const access=await db.rpc('can_access_worksite',{_user_id:context.userId,_worksite_id:week.data.worksite_id}).abortSignal(signal);
   if(access.error||access.data!==true)throw new Error('Sem acesso às imediatas desta obra.');
-  const rows=await readAllPages<{id:string;order_number:string|null;description:string}>(async(offset,size)=>{
+  const rows=await readAllPages<{id:string;order_number:string|null;description:string;created_at:string;created_by:string|null}>(async(offset,size)=>{
    if(offset>=20000)throw new Error('Cadastro muito extenso para consultar nesta tela.');
-   const result=await db.from('activities').select('id,order_number,description,created_at')
+   const result=await db.from('activities').select('id,order_number,description,created_at,created_by')
     .eq('week_id',data.weekId).eq('worksite_id',week.data.worksite_id).eq('is_immediate',true)
     .order('created_at').order('id').range(offset,offset+size-1).abortSignal(signal);
    if(result.error)throw new Error('Não foi possível consultar as ordens imediatas.');
    return result.data??[];
   },signal);
-  return immediateOrderCatalogueWithReferences(rows);
+  const creators=[...new Set(rows.flatMap(row=>row.created_by?[row.created_by]:[]))];
+  const names=new Map<string,string>();
+  // Batch lookup, under the caller's RLS. Never substitute the last task editor for its creator.
+  for(let i=0;i<creators.length;i+=100){
+   const result=await db.from('profiles').select('id,full_name').in('id',creators.slice(i,i+100)).abortSignal(signal);
+   if(result.error)throw new Error('Não foi possível consultar os responsáveis pelo cadastro das imediatas.');
+   for(const profile of result.data??[])names.set(profile.id,profile.full_name);
+  }
+  return immediateOrderCatalogueWithReferences(rows.map(row=>({...row,creator_name:row.created_by?names.get(row.created_by)??null:null})));
  });
