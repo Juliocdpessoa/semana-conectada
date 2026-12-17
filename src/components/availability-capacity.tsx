@@ -2,12 +2,13 @@ import {useEffect,useState} from "react";
 import { rsTransport as supabase } from "@/lib/rs-transport";
 import {availabilityWeekDates} from "@/lib/new-availability-center";
 import type {AvailabilityRow,AvailabilityWeek} from "@/lib/weekly-availability";
+import {availabilityJourneyDefaults} from '@/lib/weekly-availability';
 import {toast} from "sonner";
 type Props={week:AvailabilityWeek & {id:string};rows:AvailabilityRow[];readOnly:boolean;onDistribute:(center:string,local:string,days:Record<string,number>)=>void};
 const fmt=(n:number)=>n.toLocaleString("pt-BR",{maximumFractionDigits:2});
 export function AvailabilityCapacity({week,rows,readOnly,onDistribute}:Props){
  const dates=availabilityWeekDates(week);
- const defaults=Object.fromEntries(dates.map(d=>[d,[0,6].includes(new Date(d+"T12:00:00").getDay())?0:8.8]));
+ const defaults=availabilityJourneyDefaults(rows,week);
  const [days,setDays]=useState<Record<string,number>>(defaults);
  const [version,setVersion]=useState(0),[saved,setSaved]=useState(""),[busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false);
  const [loadError,setLoadError]=useState(false),[reload,setReload]=useState(0);
@@ -40,6 +41,7 @@ export function AvailabilityCapacity({week,rows,readOnly,onDistribute}:Props){
  {dates.map(d=><label key={d} className="text-xs">{d.slice(8)}/{d.slice(5,7)}<input aria-label={"Jornada "+d} type="number" min="0" max="24" step="0.1" disabled={readOnly||!loaded} value={days[d]??0} onChange={e=>setDays({...days,[d]:Math.min(24,Math.max(0,Number(e.target.value)))})} className="input-base block w-20"/></label>)}
  <span className="text-xs">{fmt(weekly)} h/pessoa na semana</span>
  {!readOnly&&<button className="btn-primary text-xs" disabled={busy||!loaded} onClick={save}>Salvar jornada</button>}
+ {!readOnly&&<button type="button" className="btn-ghost border text-xs" disabled={busy||!loaded||!rows.length} onClick={()=>setDays(availabilityJourneyDefaults(rows,week))}>Sugerir jornada pelos dias com HH</button>}
  </div>
  <p className="text-xs text-muted-foreground">{saved?"Jornada salva em "+saved:"Referência sugerida de 8,8 h por dia útil: confira e salve antes de usar como referência oficial."}</p>
  <div className="flex flex-wrap gap-2">

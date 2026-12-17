@@ -14,6 +14,7 @@ import {
   availabilityKey,
   parseAvailabilityGrid,
   prepareAvailabilityReuse,
+  zeroAvailabilityDays,
   validateAvailability,
   weekCode,
   isRsMonitoringOnly,
@@ -144,6 +145,7 @@ export function WeeklyAvailabilityEditor({
   const [saving, setSaving] = useState(false);
   const [reading, setReading] = useState(false);
   const [paste, setPaste] = useState("");
+  const [nonWorkingDates,setNonWorkingDates]=useState<string[]>([]);
   const [page, setPage] = useState(0);
   const [centerFilters, setCenterFilters] = useState<string[]>([]);
   const [dateFilters, setDateFilters] = useState<string[]>([]);
@@ -301,6 +303,8 @@ export function WeeklyAvailabilityEditor({
             semanal por especialidade, juntando todos os dias e locais. Não há acréscimo de EEP nem
             referência fixa de 4.708 HH.
           </p>
+          {availabilityWeekDates(week).length>7&&<p className="rounded border border-primary/30 p-3 text-xs">Semana operacional estendida: todo o período de {week.start_date.split('-').reverse().join('/')} a {week.end_date.split('-').reverse().join('/')} pertence à mesma semana e ao mesmo RS. Zere os dias sem trabalho; não há divisão automática por semana do calendário.</p>}
+          {!readOnly&&<details className="rounded border border-border p-3 text-xs"><summary className="cursor-pointer font-medium">Definir dias sem disponibilidade</summary><p className="my-2">Selecione os dias sem trabalho. Aplicar zera o HH de todos os centros e locais nessas datas, inclusive fora dos filtros. Os demais dias permanecem iguais. Revise e salve a disponibilidade para efetivar.</p><div className="my-2 flex flex-wrap gap-3">{availabilityWeekDates(week).map(date=><label key={date} className="flex items-center gap-1"><input type="checkbox" disabled={saving||reading} checked={nonWorkingDates.includes(date)} onChange={e=>setNonWorkingDates(current=>e.target.checked?[...current,date]:current.filter(d=>d!==date))}/>{date.slice(8)}/{date.slice(5,7)}</label>)}</div><button type="button" className="btn-ghost border border-border" disabled={saving||reading||!rows.length||!nonWorkingDates.length} onClick={()=>{if(!window.confirm('Zerar o HH de todos os centros e locais nos '+nonWorkingDates.length+' dias selecionados? A mudança só será efetivada ao salvar a disponibilidade.'))return;try{setRows(draftRows(zeroAvailabilityDays(converted,week,nonWorkingDates)));setSource('Dias sem disponibilidade definidos no NEXO');clearFilters();setNonWorkingDates([]);}catch(error){toast.error(error instanceof Error?error.message:'Não foi possível definir os dias.');}}}>Aplicar HH zero aos dias selecionados</button></details>}
           <p className="text-xs text-muted-foreground">
             {document
               ? `Versão ${document.version} · ${document.updated_by_name} · ${new Date(document.updated_at).toLocaleString("pt-BR")} · ${document.source_file_name ?? "Preenchimento no NEXO"}`

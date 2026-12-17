@@ -1,4 +1,5 @@
 import { calculateWeeklyRealization, parseServiceHours } from "./weekly-realization.ts";
+import {operationalWeekDates} from './operational-week.ts';
 
 export type AvailabilityRow = {
   center: string;
@@ -44,16 +45,7 @@ export const weekCode = (value: string) =>
 
 /** Carry a weekly pattern by weekday, never shift Tuesday into Monday after a holiday. */
 export function prepareAvailabilityReuse(source: AvailabilityRow[], target: AvailabilityWeek) {
-  const dates: string[] = [];
-  for (
-    let time = Date.parse(target.start_date + "T12:00:00Z");
-    time <= Date.parse(target.end_date + "T12:00:00Z");
-    time += 86400000
-  ) {
-    dates.push(new Date(time).toISOString().slice(0, 10));
-    if (dates.length > 7)
-      throw new Error("A base só pode ser reaproveitada para um período de até sete dias.");
-  }
+  const dates=operationalWeekDates(target);
   const groups = new Map<string, AvailabilityRow[]>();
   for (const row of source) {
     const key = JSON.stringify([availabilityKey(row.center), availabilityKey(row.local)]);
@@ -68,17 +60,33 @@ export function prepareAvailabilityReuse(source: AvailabilityRow[], target: Avai
           new Date(row.date + "T12:00:00Z").getUTCDay() ===
           new Date(date + "T12:00:00Z").getUTCDay(),
       );
-      if (matches.length > 1)
-        throw new Error("A base anterior contém mais de um valor para o mesmo dia da semana.");
-      if (!matches.length) missing++;
+      const reference=matches.length&&matches.every(r=>r.hours===matches[0].hours)?matches[0]:undefined;
+      if (!reference) missing++;
       rows.push({
-        ...(matches[0] ?? group[0]),
+        ...(reference ?? group[0]),
         date,
         week: weekCode(target.code),
-        hours: matches[0]?.hours ?? NaN,
+        hours: reference?.hours ?? NaN,
       });
     }
   return { rows, missing };
+}
+
+export function zeroAvailabilityDays(source:AvailabilityRow[],week:AvailabilityWeek,dates:string[]):AvailabilityRow[]{
+ const allowed=new Set(operationalWeekDates(week));
+ if(dates.some(date=>!allowed.has(date)))throw Error('Dia sem disponibilidade fora do período operacional.');
+ const selected=new Set(dates),result=source.map(row=>selected.has(row.date)?{...row,hours:0}:{...row});
+ const groups=new Map<string,AvailabilityRow>();
+ source.forEach(row=>groups.set(JSON.stringify([availabilityKey(row.center),availabilityKey(row.local)]),row));
+ for(const sample of groups.values())for(const date of selected){
+  if(!result.some(row=>availabilityKey(row.center)===availabilityKey(sample.center)&&availabilityKey(row.local)===availabilityKey(sample.local)&&row.date===date))result.push({...sample,date,hours:0,week:weekCode(week.code)});
+ }
+ if(result.length>5000)throw Error('A tabela admite até 5.000 linhas.');
+ return result;
+}
+
+export function availabilityJourneyDefaults(rows:AvailabilityRow[],week:AvailabilityWeek):Record<string,number>{
+ return Object.fromEntries(operationalWeekDates(week).map(date=>[date,rows.length?(rows.some(r=>r.date===date&&r.hours>0)?8.8:0):([0,6].includes(new Date(date+'T12:00:00Z').getUTCDay())?0:8.8)]));
 }
 
 export function validateAvailability(rows: AvailabilityRow[], week: AvailabilityWeek): string[] {

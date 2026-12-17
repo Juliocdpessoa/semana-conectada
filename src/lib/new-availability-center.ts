@@ -5,15 +5,10 @@ import {
   type AvailabilityRow,
   type AvailabilityWeek,
 } from "./weekly-availability.ts";
+import {operationalWeekDates} from './operational-week.ts';
 
 export function availabilityWeekDates(week: AvailabilityWeek): string[] {
-  const start = Date.parse(week.start_date + "T12:00:00Z");
-  const end = Date.parse(week.end_date + "T12:00:00Z");
-  if (!Number.isFinite(start) || !Number.isFinite(end) || end < start || end - start > 6 * 86400000)
-    throw new Error("A semana deve ter um período válido de até sete dias.");
-  return Array.from({ length: (end - start) / 86400000 + 1 }, (_, i) =>
-    new Date(start + i * 86400000).toISOString().slice(0, 10),
-  );
+  return operationalWeekDates(week);
 }
 
 export function createAvailabilityCenter(

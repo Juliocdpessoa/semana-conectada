@@ -62,7 +62,7 @@ test("missing fields, missing dates and invalid local are blocked", () => {
     () => createAvailabilityCenter([], week, { ...input(), days: input().days.slice(1) }),
     /todos os dias/,
   );
-  assert.throws(() => availabilityWeekDates({ ...week, end_date: "2026-11-16" }), /até sete dias/);
+  assert.throws(() => availabilityWeekDates({ ...week, end_date: "2027-01-16" }), /até 31 dias/);
 });
 test("existing rows cannot be overwritten and specialty must match across locations", () => {
   const rows = createAvailabilityCenter([], week, input());
