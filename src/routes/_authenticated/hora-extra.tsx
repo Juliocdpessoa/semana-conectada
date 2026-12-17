@@ -3808,6 +3808,7 @@ function NewRequestModal({ onClose, onCreated }: { onClose: () => void; onCreate
         </div>
         <div className="min-w-0 max-w-full">
           <Field label="Horário de entrada (opcional)">
+            <p className="mb-1 text-xs text-muted-foreground">Fim da jornada regular de referência nesta data: {workdayReference(form.overtime_date).departure}. Informe o horário real da hora extra.</p>
             <select
               className="input-base block min-w-0 w-full max-w-full text-[16px] sm:text-[12px]"
               value={
@@ -4106,3 +4107,4 @@ function DecideModal({
     </Modal>
   );
 }
+import {workdayReference} from '@/lib/workday-reference';

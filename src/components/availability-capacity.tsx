@@ -4,6 +4,7 @@ import {availabilityWeekDates} from "@/lib/new-availability-center";
 import type {AvailabilityRow,AvailabilityWeek} from "@/lib/weekly-availability";
 import {availabilityJourneyDefaults} from '@/lib/weekly-availability';
 import {toast} from "sonner";
+import {workdayReference} from '@/lib/workday-reference';
 type Props={week:AvailabilityWeek & {id:string};rows:AvailabilityRow[];readOnly:boolean;onDistribute:(center:string,local:string,days:Record<string,number>)=>void};
 const fmt=(n:number)=>n.toLocaleString("pt-BR",{maximumFractionDigits:2});
 export function AvailabilityCapacity({week,rows,readOnly,onDistribute}:Props){
@@ -43,7 +44,7 @@ export function AvailabilityCapacity({week,rows,readOnly,onDistribute}:Props){
  {!readOnly&&<button className="btn-primary text-xs" disabled={busy||!loaded} onClick={save}>Salvar jornada</button>}
  {!readOnly&&<button type="button" className="btn-ghost border text-xs" disabled={busy||!loaded||!rows.length} onClick={()=>setDays(availabilityJourneyDefaults(rows,week))}>Sugerir jornada pelos dias com HH</button>}
  </div>
- <p className="text-xs text-muted-foreground">{saved?"Jornada salva em "+saved:"Referência sugerida de 8,8 h por dia útil: confira e salve antes de usar como referência oficial."}</p>
+ <p className="text-xs text-muted-foreground">{saved?"Jornada salva em "+saved:"Referência sugerida conforme a data: 8,8 h até 20/12/2026 e 8,4 h a partir de 21/12/2026. Confira e salve antes de usar como referência oficial."} Saída de referência no início do período: {workdayReference(week.start_date).departure}. HH disponível já salvo ou importado não é reduzido automaticamente.</p>
  <div className="flex flex-wrap gap-2">
  <label className="text-xs">Especialidade<select aria-label="Especialidade do gráfico" className="input-base block text-xs" value={specialty} onChange={e=>setSpecialty(e.target.value)}><option value="">Todas as especialidades</option>{specialties.map(v=><option key={v} value={v}>{v}</option>)}</select></label>
  <label className="text-xs">Local<select aria-label="Local do gráfico" className="input-base block text-xs" value={local} onChange={e=>setLocal(e.target.value)}><option value="">IARI + ROTINA</option><option value="IARI">IARI</option><option value="ROTINA">ROTINA</option></select></label>

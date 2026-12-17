@@ -1694,7 +1694,7 @@ function NewScheduleModal({
               onChange={setDepartureTime}
               options={DEPARTURE_TIME_OPTIONS}
               required
-              hint="Pode ser no dia seguinte."
+              hint={"Saída regular de referência na data inicial: "+workdayReference(startDate).departure+". Informe a escala real; a saída pode ser no dia seguinte."}
             />
           </div>
 
@@ -2173,3 +2173,4 @@ function DateSelectField({
     </Field>
   );
 }
+import {workdayReference} from '@/lib/workday-reference';

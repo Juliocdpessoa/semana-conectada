@@ -316,6 +316,7 @@ export function WeeklyAvailabilityEditor({
               {weekCode(previous.week_code)}, por {previous.updated_by_name}). As datas foram
               adaptadas por dia da semana. Revise e salve para usar no RS; nenhuma semana anterior
               será alterada.
+              {' '}Ao atravessar 21/12/2026, o rascunho adapta cargas de jornadas completas à nova referência de 8,4 h por pessoa/dia. Cargas parciais ou ambíguas ficam para conferência. Revise também os dias sem trabalho antes de salvar.
               {initialReuse.missing > 0
                 ? ` Há ${initialReuse.missing} campos sem referência para esse dia da semana: preencha o HH, inclusive zero quando não houver disponibilidade.`
                 : ""}

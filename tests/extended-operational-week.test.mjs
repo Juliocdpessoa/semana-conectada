@@ -10,7 +10,7 @@ test('six nonconsecutive workdays remain one operational week over ten calendar 
  assert.equal(operationalWeekDates(week).length,10);assert.deepEqual(availabilityWeekDates(week),operationalWeekDates(week));
  const rows=createAvailabilityCenter([],week,{center:'CALD',local:'ROTINA',specialty:'Caldeiraria',days:availabilityWeekDates(week).map(date=>({date,hours:working.includes(date)?8.8:0}))});
  assert.deepEqual(validateAvailability(rows,week),[]);assert.equal(new Set(rows.map(r=>r.week)).size,1);
- assert.ok(Math.abs(rows.reduce((s,r)=>s+r.hours,0)-52.8)<1e-9);
+ assert.ok(Math.abs(rows.reduce((s,r)=>s+r.hours,0)-52.8)<1e-9); // Explicit existing HH is never silently reduced.
  assert.equal(Object.values(availabilityJourneyDefaults(rows,week)).filter(h=>h>0).length,6);
  const result=calculateSpecialtyRealization(rows,[{center:'CALD',local:'ROTINA',programmed:52.8,completed:52.8,completedForRs:52.8,immediate:0}],true);
  assert.ok(Math.abs(result.totals.available-52.8)<1e-9);assert.ok(Math.abs(result.result.rs-100)<1e-9);

@@ -1,5 +1,6 @@
 import { calculateWeeklyRealization, parseServiceHours } from "./weekly-realization.ts";
 import {operationalWeekDates} from './operational-week.ts';
+import {workdayReference} from './workday-reference.ts';
 
 export type AvailabilityRow = {
   center: string;
@@ -61,12 +62,19 @@ export function prepareAvailabilityReuse(source: AvailabilityRow[], target: Avai
           new Date(date + "T12:00:00Z").getUTCDay(),
       );
       const reference=matches.length&&matches.every(r=>r.hours===matches[0].hours)?matches[0]:undefined;
-      if (!reference) missing++;
+      let hours=reference?.hours??NaN;
+      if(reference&&workdayReference(reference.date).hours!==workdayReference(date).hours){
+        const people=reference.hours/workdayReference(reference.date).hours;
+        // Only infer headcount from a whole number of standard full-day resources.
+        // Partial/nonstandard loads require review, not a guessed proportional reduction.
+        hours=Math.abs(people-Math.round(people))<1e-8?Math.round(people)*workdayReference(date).hours:NaN;
+      }
+      if (!Number.isFinite(hours)) missing++;
       rows.push({
         ...(reference ?? group[0]),
         date,
         week: weekCode(target.code),
-        hours: reference?.hours ?? NaN,
+        hours,
       });
     }
   return { rows, missing };
@@ -86,7 +94,7 @@ export function zeroAvailabilityDays(source:AvailabilityRow[],week:AvailabilityW
 }
 
 export function availabilityJourneyDefaults(rows:AvailabilityRow[],week:AvailabilityWeek):Record<string,number>{
- return Object.fromEntries(operationalWeekDates(week).map(date=>[date,rows.length?(rows.some(r=>r.date===date&&r.hours>0)?8.8:0):([0,6].includes(new Date(date+'T12:00:00Z').getUTCDay())?0:8.8)]));
+ return Object.fromEntries(operationalWeekDates(week).map(date=>[date,rows.length?(rows.some(r=>r.date===date&&r.hours>0)?workdayReference(date).hours:0):([0,6].includes(new Date(date+'T12:00:00Z').getUTCDay())?0:workdayReference(date).hours)]));
 }
 
 export function validateAvailability(rows: AvailabilityRow[], week: AvailabilityWeek): string[] {
