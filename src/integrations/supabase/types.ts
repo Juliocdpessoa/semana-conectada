@@ -766,6 +766,37 @@ export type Database = {
           },
         ]
       }
+      internal_week_recovery_archives: {
+        Row: {
+          captured_at: string
+          id: string
+          payload: NonNullable<Json>
+          reason: string
+          target_code: string
+          target_week_id: string
+          worksite_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          captured_at?: string
+          id?: string
+          payload: NonNullable<Json>
+          reason: string
+          target_code: string
+          target_week_id: string
+          worksite_id: string
+        }
+        Update: {
+          captured_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          reason?: string
+          target_code?: string
+          target_week_id?: string
+          worksite_id?: string
+        }
+        Relationships: []
+      }
       nexo_backup_capture_queue: {
         Row: {
           attempts: number
